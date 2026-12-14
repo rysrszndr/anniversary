@@ -1,0 +1,13 @@
+{
+  "name": "anniversary-surprise",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "preview": "npx --yes serve public -l 5173",
+    "deploy": "netlify deploy --prod"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}

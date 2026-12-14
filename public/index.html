@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#FFF0F4">
+  <title>A little surprise ♡</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%8C%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500;1,700&family=Quicksand:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Your private content. If it is missing, content.example.js is used. -->
+  <script src="content.js"></script>
+  <script type="module" src="js/boot.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Shared top bar (hub + rooms): back button and the music pill -->
+  <header class="topbar" id="topbar" hidden>
+    <button class="back-btn" id="backBtn" type="button">
+      <span data-icon="back"></span><span>Hub</span>
+    </button>
+    <div class="music-pill" id="musicPill">
+      <button class="pill-toggle" id="pillToggle" type="button" aria-label="Play music"></button>
+      <button class="pill-title" id="pillTitle" type="button" aria-label="Open Our songs">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="pill-text" id="pillText">Music</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- 1. PASSCODE ------------------------------------------------------- -->
+    <section class="screen" data-screen="passcode" aria-labelledby="pcTitle">
+      <div class="stack center pad-top">
+        <div class="badge-icon" aria-hidden="true"><span data-icon="lock"></span></div>
+        <h1 class="title" id="pcTitle" tabindex="-1">Enter the passcode</h1>
+        <p class="muted">The day we first met. <span class="nowrap">MM DD YY</span></p>
+        <div class="dots" id="pcDots" role="status" aria-label="0 of 6 digits entered">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="pc-msg" id="pcMsg" aria-live="polite"></p>
+        <div class="keypad" id="keypad">
+          <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+          <button type="button" data-key="hint" class="key-soft" id="pcHintKey" aria-label="Show hint" hidden>?</button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="del" class="key-soft" aria-label="Delete last digit"><span data-icon="del"></span></button>
+        </div>
+        <button type="button" class="btn btn-primary btn-wide" id="pcUnlock" disabled>Unlock</button>
+        <p class="hint-box" id="pcHint" hidden></p>
+      </div>
+    </section>
+
+    <!-- 2. FACE CHECK ----------------------------------------------------- -->
+    <section class="screen" data-screen="face" aria-labelledby="faceTitle">
+      <div class="stack center pad-top">
+        <p class="eyebrow">Security check</p>
+        <h1 class="title" id="faceTitle" tabindex="-1" data-bind="face.title"></h1>
+        <p class="muted" data-bind="face.subtitle"></p>
+        <div class="cam-frame" id="camFrame">
+          <video id="camVideo" playsinline muted aria-hidden="true"></video>
+          <div class="cam-silhouette" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="46" r="22"/><path d="M18 112c4-26 22-38 42-38s38 12 42 38"/></svg>
+          </div>
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <div class="scanline" aria-hidden="true"></div>
+          <div class="cam-flash" aria-hidden="true"></div>
+        </div>
+        <p class="cam-status" id="camStatus" aria-live="polite"></p>
+        <button type="button" class="btn btn-primary btn-wide" id="camBtn">Allow camera and scan</button>
+        <p class="fineprint" id="camFine"></p>
+        <button type="button" class="link-btn" id="camSkip">Skip the scan</button>
+      </div>
+    </section>
+
+    <!-- 3. MATCH FOUND ---------------------------------------------------- -->
+    <section class="screen" data-screen="match" aria-labelledby="matchTitle">
+      <div class="stack center pad-top">
+        <h1 class="title" id="matchTitle" tabindex="-1">Match found</h1>
+        <div class="id-card">
+          <div class="id-card-top"><span data-icon="check"></span> Identity confirmed</div>
+          <div class="id-card-body">
+            <div class="id-photo" id="matchPhoto">
+              <img id="matchImg" alt="The photo you just took" hidden>
+              <span class="id-photo-fallback" aria-hidden="true">♡</span>
+            </div>
+            <dl class="id-fields">
+              <div><dt>Name</dt><dd data-bind="nickname"></dd></div>
+              <div><dt>Match</dt><dd><span id="matchPct">100</span>%</dd></div>
+              <div><dt>Status</dt><dd data-bind="match.status"></dd></div>
+            </dl>
+          </div>
+          <p class="saved-note" id="savedNote" aria-live="polite"></p>
+        </div>
+        <button type="button" class="btn btn-primary btn-wide" id="enterBtn">Enter</button>
+        <p class="muted small">Sound on, please 🔊</p>
+        <button type="button" class="link-btn" id="retakeBtn">Retake photo</button>
+      </div>
+    </section>
+
+    <!-- 4. HUB ------------------------------------------------------------ -->
+    <section class="screen" data-screen="hub" aria-labelledby="hubTitle">
+      <div class="stack">
+        <h1 class="title" id="hubTitle" tabindex="-1">Welcome, <span data-bind="nickname"></span></h1>
+        <p class="muted" data-bind="hub.subtitle"></p>
+        <div class="tiles" id="tiles"></div>
+        <button type="button" class="letter-card" id="letterCard" aria-describedby="letterProgressText">
+          <span class="letter-icon" aria-hidden="true"><span data-icon="mail"></span></span>
+          <span class="letter-body">
+            <span class="letter-title">The letter</span>
+            <span class="letter-sub" id="letterProgressText">0 of 6 opened</span>
+            <span class="progress" aria-hidden="true"><span id="letterProgress"></span></span>
+          </span>
+          <span class="letter-lock" id="letterLock" aria-hidden="true"><span data-icon="lock"></span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. OUR SONGS ------------------------------------------------------ -->
+    <section class="screen room" data-screen="songs" aria-labelledby="songsTitle">
+      <div class="stack">
+        <h1 class="title" id="songsTitle" tabindex="-1">Our songs</h1>
+        <p class="muted">Every one of these is about you. Tap one to play it.</p>
+        <ol class="tracks" id="tracks"></ol>
+      </div>
+      <div class="now-playing" id="nowPlaying">
+        <div class="np-info">
+          <span class="np-title" id="npTitle">Nothing playing</span>
+          <span class="np-artist" id="npArtist"></span>
+        </div>
+        <div class="np-bar" aria-hidden="true"><span id="npProgress"></span></div>
+        <div class="np-controls">
+          <button type="button" class="icon-btn" id="npPrev" aria-label="Previous song"><span data-icon="prev"></span></button>
+          <button type="button" class="icon-btn big" id="npPlay" aria-label="Play"><span data-icon="play"></span></button>
+          <button type="button" class="icon-btn" id="npNext" aria-label="Next song"><span data-icon="next"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PHOTOS --------------------------------------------------------- -->
+    <section class="screen room" data-screen="photos" aria-labelledby="photosTitle">
+      <div class="stack">
+        <h1 class="title" id="photosTitle" tabindex="-1">Photos</h1>
+        <p class="muted">Tap a photo to flip it over.</p>
+        <div class="polaroid-viewport" id="photoViewport">
+          <div class="polaroids" id="polaroids"></div>
+        </div>
+        <nav class="pager" id="photoPager" aria-label="Photo pages">
+          <button type="button" class="icon-btn" id="photoPrev" aria-label="Previous photos"><span data-icon="back"></span></button>
+          <span class="pager-dots" id="photoDots"></span>
+          <button type="button" class="icon-btn" id="photoNext" aria-label="More photos"><span data-icon="fwd"></span></button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 7. QUIZ ----------------------------------------------------------- -->
+    <section class="screen room" data-screen="quiz" aria-labelledby="quizTitle">
+      <div class="stack">
+        <h1 class="title" id="quizTitle" tabindex="-1">The quiz</h1>
+        <p class="muted" data-bind="quiz.intro"></p>
+        <div class="quiz-meta">
+          <span id="quizCount">Question 1 of 8</span>
+          <span class="streak" id="quizStreak" aria-label="Streak">🔥 0</span>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="quizProgress"></span></div>
+        <div class="card quiz-card" id="quizCard"></div>
+      </div>
+    </section>
+
+    <!-- 8. GARDEN --------------------------------------------------------- -->
+    <section class="screen room" data-screen="garden" aria-labelledby="gardenTitle">
+      <div class="stack">
+        <h1 class="title" id="gardenTitle" tabindex="-1">Our garden</h1>
+        <p class="muted" data-bind="garden.intro"></p>
+        <p class="counter" id="gardenCount" aria-live="polite">0 of 5 bloomed</p>
+        <div class="garden" id="garden">
+          <div class="garden-note" id="gardenNote" role="status" hidden></div>
+        </div>
+        <p class="done-msg" id="gardenDone" hidden></p>
+      </div>
+    </section>
+
+    <!-- 9. REASON JAR ----------------------------------------------------- -->
+    <section class="screen room" data-screen="jar" aria-labelledby="jarTitle">
+      <div class="stack center">
+        <h1 class="title" id="jarTitle" tabindex="-1">Reason jar</h1>
+        <p class="muted">Reasons I love you. Tap the jar to pull one out.</p>
+        <p class="counter" id="jarCount" aria-live="polite">0 of 52 grabbed</p>
+        <button type="button" class="jar-btn" id="jarBtn" aria-label="Pull a reason out of the jar"></button>
+        <div class="slip-card" id="slipCard" role="status" hidden>
+          <span class="slip-num" id="slipNum"></span>
+          <p class="slip-text" id="slipText"></p>
+        </div>
+        <button type="button" class="btn btn-primary btn-wide" id="jarAgain" hidden>Grab another</button>
+      </div>
+    </section>
+
+    <!-- 10. SPICY CORNER -------------------------------------------------- -->
+    <section class="screen room" data-screen="spicy" aria-labelledby="spicyTitle">
+      <div class="stack">
+        <h1 class="title" id="spicyTitle" tabindex="-1">Spicy corner</h1>
+        <div class="spicy-gate" id="spicyGate">
+          <p class="age-pill">18+</p>
+          <p class="muted" id="spicyWarning"></p>
+          <button type="button" class="hold-btn" id="holdBtn">
+            <svg class="hold-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="hold-fill" cx="60" cy="60" r="54"/></svg>
+            <span class="hold-label"><span class="hold-emoji" aria-hidden="true">🌶️</span>Press and hold<br>to reveal</span>
+          </button>
+        </div>
+        <div class="spicy-content" id="spicyContent" hidden>
+          <h2 class="section-title">Flirty notes</h2>
+          <div class="card note-card">
+            <p class="note-text" id="spicyNote" aria-live="polite"></p>
+            <div class="row-between">
+              <span class="muted small" id="spicyNoteCount"></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="spicyNoteNext">Another one</button>
+            </div>
+          </div>
+
+          <h2 class="section-title">Coupons for our next date</h2>
+          <ul class="coupons" id="coupons"></ul>
+
+          <h2 class="section-title">Truth or dare</h2>
+          <p class="muted small">For our next video call. Spin it, no backing out.</p>
+          <div class="spinner-wrap">
+            <div class="spinner-pointer" aria-hidden="true"></div>
+            <div class="spinner" id="spinner" aria-hidden="true"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-wide" id="spinBtn">Spin</button>
+          <div class="card td-result" id="tdResult" role="status" hidden>
+            <span class="td-kind" id="tdKind"></span>
+            <p id="tdText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. THE LETTER ---------------------------------------------------- -->
+    <section class="screen" data-screen="letter" aria-labelledby="letterTitle">
+      <div class="stack center">
+        <h1 class="title sr-only" id="letterTitle" tabindex="-1">The letter</h1>
+        <div class="envelope-stage" id="envStage">
+          <p class="muted">For you, <span data-bind="nickname"></span>.</p>
+          <button type="button" class="envelope" id="envelope" aria-label="Open the envelope">
+            <span class="env-back"></span>
+            <span class="env-paper"></span>
+            <span class="env-front"></span>
+            <span class="env-flap"></span>
+            <span class="env-seal" aria-hidden="true">♥</span>
+          </button>
+          <p class="muted small">Tap to open</p>
+        </div>
+        <article class="letter-sheet" id="letterSheet" hidden>
+          <div class="sr-only" id="letterFull"></div>
+          <div class="letter-typed" id="letterTyped" aria-hidden="true"></div>
+          <button type="button" class="link-btn" id="letterSkip">Show it all</button>
+        </article>
+        <div class="letter-end" id="letterEnd" hidden>
+          <p class="finale" id="letterFinale"></p>
+          <div class="row-gap">
+            <button type="button" class="btn btn-ghost" id="letterAgain">Read again</button>
+            <button type="button" class="btn btn-primary" id="letterHub">Back to hub</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+</body>
+</html>

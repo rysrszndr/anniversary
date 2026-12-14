@@ -1,0 +1,10 @@
+# Private content: never commit these to a public repo
+public/content.js
+public/photos/*
+!public/photos/.gitkeep
+public/audio/*
+!public/audio/.gitkeep
+
+node_modules/
+.netlify/
+.DS_Store
