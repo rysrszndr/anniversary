@@ -13,7 +13,7 @@
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, fill, store, reducedMotion, replay, burstAt } = A.util;
+  const { C, $, fill, store, replay, burstAt } = A.util;
 
   /* ✏️ Paper colours: [paper, fold/edge shade] */
   const PAPERS = [
@@ -189,7 +189,7 @@
       flyer.className = 'slip-flyer';
       btn.append(flyer);
       card.hidden = true;
-      setTimeout(() => btn.classList.remove('opening'), reducedMotion() ? 0 : 520);  // lid closes
+      setTimeout(() => btn.classList.remove('opening'), 520);  // lid closes
       setTimeout(() => {
         flyer.remove();
         paintJar();
@@ -202,7 +202,7 @@
         again.hidden = false;
         if (all) $('#jarCount').textContent = `All ${total} grabbed! Grabbing favourites again ♡`;
         busy = false;
-      }, reducedMotion() ? 50 : 700);
+      }, 700);
     }
 
     btn.addEventListener('click', grab);

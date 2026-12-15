@@ -12,7 +12,7 @@
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, fill, wait, reducedMotion, replay, burstAt } = A.util;
+  const { C, $, fill, wait, replay, burstAt } = A.util;
 
   const UPLOAD_URL = '/api/photo';
 
@@ -82,7 +82,7 @@
         for (const line of scanLines) {               // the funny scan messages
           status.textContent = fill(line);
           replay(status, 'fade-swap');
-          await wait(reducedMotion() ? 500 : 850);
+          await wait(850);
         }
         const shot = await capture();
         A.sfx.play('shutter');
@@ -190,7 +190,6 @@
 
         // Count the match percentage up, then thump the "100% MATCH" stamp on
         stamp.classList.remove('stamped');
-        if (reducedMotion()) { pct.textContent = '100'; stamp.classList.add('stamped'); return; }
         let n = 0;
         pct.textContent = '0';
         const id = setInterval(() => {

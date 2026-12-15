@@ -138,7 +138,6 @@
    * Used for: correct quiz answers, blooming flowers, unlocking, the jar.
    */
   function burst(x, y, { count = 14, chars = ['♥', '✦', '♡', '✧'], colors = ['#F0568C', '#C2185B', '#F6C026', '#FF8A4C'] } = {}) {
-    if (reducedMotion()) return;
     const layer = h('div', { class: 'burst', 'aria-hidden': 'true', style: `left:${x}px;top:${y}px` });
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
@@ -170,12 +169,30 @@
   }
 
   /**
+   * "Deal" effect: each child flies in from a slightly random spot below,
+   * turning as it comes, and settles into place one after another (like
+   * photos being laid on a table). Used for the photos, song cards and hub
+   * tiles: any container with data-enter="deal" in index.html.
+   * spread = how far/turned they start (data-spread="0.5" = calmer).
+   */
+  function deal(container, spread = Number(container && container.dataset.spread) || 1) {
+    if (!container) return;
+    Array.from(container.children).forEach((el, i) => {
+      el.style.setProperty('--i', String(i));
+      el.style.setProperty('--fx', `${((Math.random() - 0.5) * 70 * spread).toFixed(0)}px`);
+      el.style.setProperty('--fy', `${((80 + Math.random() * 70) * spread).toFixed(0)}px`);
+      el.style.setProperty('--fr', `${((Math.random() - 0.5) * 26 * spread).toFixed(1)}deg`);
+    });
+    replay(container, 'deal');
+  }
+
+  /**
    * Tap ripple: a soft circle that spreads from the finger on any element
-   * with the class .btn, .tile, .icon-btn, .keypad button or .track.
+   * with the class .btn, .tile, .icon-btn, .keypad button, .back-btn or .letter-card.
    */
   document.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest('.btn, .tile, .icon-btn, .keypad button, .track, .back-btn, .letter-card');
-    if (!el || el.disabled || reducedMotion()) return;
+    const el = e.target.closest('.btn, .tile, .icon-btn, .keypad button, .back-btn, .letter-card');
+    if (!el || el.disabled) return;
     const r = el.getBoundingClientRect();
     const size = Math.max(r.width, r.height) * 1.4;
     const dot = h('span', { class: 'ripple', style: `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px` });
@@ -183,5 +200,5 @@
     setTimeout(() => dot.remove(), 650);
   }, { passive: true });
 
-  A.util = { C, $, $$, fill, pick, store, session, resetAll, reducedMotion, wait, rand, vibrate, replay, toast, h, ICONS, icon, paintIcons, burst, burstAt, stagger };
+  A.util = { C, $, $$, fill, pick, store, session, resetAll, reducedMotion, wait, rand, vibrate, replay, toast, h, ICONS, icon, paintIcons, burst, burstAt, stagger, deal };
 })(window.Anniv = window.Anniv || {});

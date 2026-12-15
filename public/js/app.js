@@ -12,7 +12,7 @@
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, $$, fill, pick, store, session, resetAll, paintIcons, icon, toast, stagger, burstAt, replay } = A.util;
+  const { C, $, $$, fill, pick, store, session, resetAll, paintIcons, icon, toast, stagger, deal, burstAt, replay } = A.util;
   const player = A.player;
 
   /* ---- ?reset in the address bar: start over (handy while testing) ---- */
@@ -101,7 +101,11 @@
 
     if (isRoom) markOpened(name);
     if (hooks[name] && hooks[name].show) hooks[name].show();
-    stagger(el.querySelector('.stack'));                 // fade the screen's parts in one by one
+    // Entrance: the screen fades in, its parts drift up one by one (stagger),
+    // and card grids (data-enter="deal") fly in and settle into place.
+    // ✏️ Speeds are in styles.css → "Entrances".
+    stagger(el.querySelector('.stack'));
+    el.querySelectorAll('[data-enter="deal"]').forEach((c) => deal(c));
     window.scrollTo(0, 0);
     const h1 = el.querySelector('h1');
     if (h1) h1.focus({ preventScroll: true });

@@ -14,14 +14,13 @@
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, h, fill, wait, reducedMotion, replay, burstAt } = A.util;
+  const { C, $, h, fill, wait, replay, burstAt } = A.util;
 
   const TYPE_MS = 26;        // milliseconds per letter
   const PAUSE_STOP = 260;    // after . ! ?
   const PAUSE_COMMA = 140;   // after , ; :
 
-  /* Opening animation timings (ms). They play even when her phone asks for
-     reduced motion, because she starts them herself with a tap. */
+  /* Opening animation timings (ms). */
   const OPEN = {
     wiggle: 420,   // envelope wiggles, seal pops off
     flap: 650,     // flap swings open
@@ -71,23 +70,23 @@
       env.disabled = true;
       // 1. A little wiggle, and the heart seal pops off with sparkles
       env.classList.add('opening');
-      A.sfx.play('pop');
+      A.sfx.play('seal');          // soft crack of the wax seal
       burstAt($('.env-seal', env), { count: 10, chars: ['♥', '♡', '✦'] });
       await wait(OPEN.wiggle);
       if (my !== run) return;
       // 2. The flap swings open
       env.classList.add('open');
-      A.sfx.play('open');
+      A.sfx.play('open');          // paper rustle as the flap lifts
       await wait(OPEN.flap);
       if (my !== run) return;
       // 3. The letter slides up out of the envelope
       env.classList.add('out');
-      A.sfx.play('paper');
+      A.sfx.play('slide');         // the letter sliding out
       await wait(OPEN.slide);
       if (my !== run) return;
       // 4. The envelope sinks away while the letter grows towards her
       stage.classList.add('leaving');
-      A.sfx.play('reveal');
+      A.sfx.play('unfold');        // unfolding paper + a warm chord
       await wait(OPEN.away);
       if (my !== run) return;
       stage.hidden = true;
@@ -97,7 +96,7 @@
     /** Type the letter out, block by block. fromEnvelope = unfold it first. */
     async function play(fromEnvelope) {
       const my = ++run;
-      skipping = reducedMotion();
+      skipping = false;
       sheet.hidden = false;
       end.hidden = true;
       skipBtn.hidden = skipping;
@@ -136,7 +135,7 @@
       end.hidden = false;
       replay(end, 'pop');
       A.sfx.play('fanfare');
-      if (!reducedMotion()) hearts();
+      hearts();
     }
 
     /** Hearts floating up the screen. */

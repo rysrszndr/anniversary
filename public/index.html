@@ -128,7 +128,7 @@
       <div class="stack">
         <h1 class="title" id="hubTitle" tabindex="-1">Welcome, <span data-bind="nickname"></span></h1>
         <p class="muted" data-bind="hub.subtitle"></p>
-        <div class="tiles" id="tiles"></div>
+        <div class="tiles" id="tiles" data-enter="deal" data-spread="0.45"></div>
         <button type="button" class="letter-card" id="letterCard" data-sfx="none" aria-describedby="letterProgressText">
           <span class="letter-icon" aria-hidden="true"><span data-icon="mail"></span></span>
           <span class="letter-body">
@@ -145,8 +145,8 @@
     <section class="screen room" data-screen="songs" aria-labelledby="songsTitle">
       <div class="stack">
         <h1 class="title" id="songsTitle" tabindex="-1">Our songs</h1>
-        <p class="muted">Every one of these is about you. Tap one to play it.</p>
-        <ol class="tracks" id="tracks"></ol>
+        <p class="muted">Every one of these is about you. Tap a cover to see why, ▶ to play.</p>
+        <ol class="song-grid" id="tracks" data-enter="deal"></ol>
       </div>
       <div class="now-playing" id="nowPlaying">
         <span class="np-cover" id="npCover" aria-hidden="true"></span>
@@ -168,8 +168,8 @@
       <div class="stack">
         <h1 class="title" id="photosTitle" tabindex="-1">Photos</h1>
         <p class="muted">Tap a photo to flip it over.</p>
-        <div class="polaroid-viewport" id="photoViewport">
-          <div class="polaroids" id="polaroids"></div>
+        <div class="polaroid-viewport own-entrance" id="photoViewport">
+          <div class="polaroids" id="polaroids" data-enter="deal"></div>
         </div>
         <nav class="pager" id="photoPager" aria-label="Photo pages">
           <button type="button" class="icon-btn" id="photoPrev" data-sfx="none" aria-label="Previous photos"><span data-icon="back"></span></button>
@@ -247,7 +247,7 @@
     <section class="screen" data-screen="letter" aria-labelledby="letterTitle">
       <div class="stack center">
         <h1 class="title sr-only" id="letterTitle" tabindex="-1">The letter</h1>
-        <div class="envelope-stage motion-ok" id="envStage">
+        <div class="envelope-stage" id="envStage">
           <p class="muted">For you, <span data-bind="nickname"></span>.</p>
           <button type="button" class="envelope" id="envelope" data-sfx="none" aria-label="Open the envelope">
             <span class="env-back"></span>
@@ -258,7 +258,7 @@
           </button>
           <p class="muted small">Tap to open</p>
         </div>
-        <article class="letter-sheet motion-ok" id="letterSheet" hidden>
+        <article class="letter-sheet" id="letterSheet" hidden>
           <div class="sr-only" id="letterFull"></div>
           <div class="letter-typed" id="letterTyped" aria-hidden="true"></div>
           <button type="button" class="link-btn" id="letterSkip" data-sfx="none">Show it all</button>

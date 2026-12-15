@@ -345,34 +345,55 @@ h1:focus-visible { outline: none; }
    5. Songs
    ========================================================================== */
 .screen[data-screen="songs"] { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
-.tracks { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
-.tracks li { position: relative; }
-.track {
-  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 52px 14px 14px;
-  border: 0; border-radius: 18px; background: var(--card);
-  box-shadow: var(--shadow-soft), inset 0 0 0 1.5px var(--soft);
-  transition: box-shadow .2s, transform .15s;
+/* Song cards (js: songs.js). 2 per row; an odd last card sits in the middle. */
+.song-grid { list-style: none; margin: 6px 0 0; padding: 4px 2px 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 14px; }
+.song-card { grid-column: span 2; position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform .35s var(--spring); }
+.song-card:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+.sc-flip { display: block; width: 100%; border: 0; padding: 0; background: none; color: inherit; text-align: left; perspective: 1000px; }
+.sc-inner { position: relative; display: block; aspect-ratio: 1; transform-style: preserve-3d; transition: transform .7s var(--ease-out); }
+.song-card.flipped .sc-inner { transform: rotateY(180deg); }
+.sc-face {
+  position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: 0 16px 30px -18px rgba(58, 26, 40, .7), 0 0 0 1px rgba(58, 26, 40, .05);
+  transition: box-shadow .3s;
 }
-.track:active { transform: scale(.98); }
-/* Album cover on each row (✏️ images: content.js → songs[].cover) */
-.track-art { position: relative; flex: none; width: 60px; height: 60px; }
-.cover { display: block; position: relative; overflow: hidden; border-radius: 12px; background: var(--soft); }
-.cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.cover-ph { display: grid; place-items: center; background: linear-gradient(135deg, var(--c1), var(--c2)); }
-.cover-ph svg { width: 78%; height: 78%; }
-.track-cover { width: 60px; height: 60px; box-shadow: 0 6px 14px -8px rgba(58, 26, 40, .6); transition: transform .3s var(--spring); }
-.cover-eq { position: absolute; inset: 0; display: none; place-items: center; border-radius: 12px; background: rgba(58, 26, 40, .45); }
-.cover-eq .eq { height: 18px; gap: 3px; }
-.cover-eq .eq i { width: 4px; background: #fff; }
-.current .track { box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
-.current .track-cover { transform: scale(1.04); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent), 0 8px 16px -8px rgba(58, 26, 40, .6); }
-.playing .cover-eq { display: grid; }
-.track-main { display: grid; gap: 1px; min-width: 0; }
-.track-title { font-weight: 700; font-size: 1.02rem; }
-.track-artist { font-size: .88rem; color: var(--muted); font-weight: 600; }
-.track-reason { margin-top: 6px; font-family: var(--display); font-style: italic; font-size: .98rem; color: var(--text); line-height: 1.4; }
-.track-link { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
-.track-link svg { width: 18px; height: 18px; }
+/* Front: the album cover fills the card (✏️ images: content.js → songs[].cover) */
+.sc-front .sc-cover { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.sc-front .cover-ph svg { width: 62%; height: 62%; }
+.sc-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(36, 12, 24, .8) 0%, rgba(36, 12, 24, .3) 36%, transparent 58%); }
+.sc-meta { position: absolute; left: 12px; right: 34px; bottom: 11px; display: grid; gap: 1px; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); }
+.sc-title { font-weight: 700; font-size: .98rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-artist { font-size: .8rem; font-weight: 600; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-eq { position: absolute; right: 12px; bottom: 14px; display: none; }
+.sc-eq .eq i { background: #fff; }
+.song-card.playing .sc-eq { display: block; }
+/* Back: why this song */
+.sc-back {
+  transform: rotateY(180deg); display: grid; align-content: center; justify-items: center; gap: 8px;
+  padding: 16px 14px; text-align: center; overflow: auto;
+  background: repeating-linear-gradient(transparent 0 23px, #F6D3DE 23px 24px), #FFFDF6;
+}
+.sc-back-title { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.sc-reason { font-family: var(--display); font-style: italic; font-size: 1.02rem; line-height: 1.35; color: var(--text); }
+.sc-hint { font-size: .7rem; color: var(--muted); }
+/* The ▶ button (top-right) and the optional link (back, bottom-right) */
+.sc-play {
+  position: absolute; top: 8px; right: 8px; z-index: 3; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255, 255, 255, .94); color: var(--accent);
+  box-shadow: 0 6px 16px -6px rgba(58, 26, 40, .55); transition: transform .25s var(--spring), background .25s, color .25s;
+}
+.sc-play svg { width: 18px; height: 18px; }
+.sc-play:active { transform: scale(.9); }
+.song-card.playing .sc-play { background: var(--accent); color: #fff; }
+.song-card.current .sc-face { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent), 0 16px 30px -18px rgba(58, 26, 40, .7); }
+.sc-link {
+  position: absolute; bottom: 8px; right: 8px; z-index: 3; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--accent); background: #fff; box-shadow: 0 4px 12px -6px rgba(58, 26, 40, .5);
+  opacity: 0; pointer-events: none; transition: opacity .3s ease .25s;
+}
+.sc-link svg { width: 18px; height: 18px; }
+.song-card.flipped .sc-link { opacity: 1; pointer-events: auto; }
 
 .now-playing {
   position: fixed; z-index: 15; left: 50%; transform: translateX(-50%);
@@ -682,11 +703,43 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 .app { animation: appIn .7s ease both; }
 @keyframes appIn { from { opacity: 0; } }
 
-/* Fade-ins: the parts of each screen appear one after another (js: stagger()) */
-.stagger > * { animation: rise .6s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
-.screen.active { animation: fadeIn .35s ease both; }
+/* ---- Entrances: what happens each time a screen opens ----
+   1. the whole screen fades in slowly
+   2. its parts (title, text, cards…) drift up into place one after another
+      (js: stagger(), on every screen's .stack)
+   3. card grids marked data-enter="deal" (photos, songs, hub tiles) fly in
+      from below, turning, and settle into place (js: deal())
+   A few screens have their own special entrance (garden, jar, envelope).
+   ✏️ Slower or faster: change the numbers in :root below.               */
+:root {
+  --enter-screen: .9s;    /* screen fade */
+  --enter-dur: .95s;      /* each part drifting up */
+  --enter-step: 110ms;    /* pause between parts */
+  --deal-dur: 1.1s;       /* each card flying in */
+  --deal-step: 120ms;     /* pause between cards */
+}
+.screen.active { animation: fadeIn var(--enter-screen) ease both; }
 @keyframes fadeIn { from { opacity: 0; } }
+
+.stagger > * { animation: enterRise var(--enter-dur) var(--ease-out) backwards; animation-delay: calc(.1s + var(--i, 0) * var(--enter-step)); }
+@keyframes enterRise { from { opacity: 0; transform: translateY(22px); } }
+/* parts that bring their own entrance don't also drift */
+.stagger > [data-enter], .stagger > .own-entrance { animation: none; }
+
+.deal > * { animation: dealIn var(--deal-dur) var(--ease-out) backwards; animation-delay: calc(.25s + var(--i, 0) * var(--deal-step)); }
+@keyframes dealIn {
+  0% { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 90px)) rotate(var(--fr, 0deg)) scale(.88); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: rotate(var(--tilt, 0deg)); }
+}
+
+/* Special entrances */
+.stagger > .garden { animation: sceneIn 1.3s var(--ease-out) backwards; animation-delay: calc(.1s + var(--i, 0) * var(--enter-step)); }
+@keyframes sceneIn { from { opacity: 0; transform: scale(1.06) translateY(14px); filter: saturate(.6); } }
+.stagger > .jar-btn { animation: jarIn 1.1s cubic-bezier(.3, 1.3, .5, 1) backwards; animation-delay: calc(.15s + var(--i, 0) * var(--enter-step)); }
+@keyframes jarIn { 0% { opacity: 0; transform: translateY(-70px) rotate(-7deg); } 50% { opacity: 1; } }
+.stagger > .envelope-stage { animation: envIn 1.2s var(--ease-out) backwards; animation-delay: calc(.1s + var(--i, 0) * var(--enter-step)); }
+@keyframes envIn { from { opacity: 0; transform: translateY(46px) scale(.92) rotate(3deg); } }
 
 /* Re-declare one-off animations so they win over the fade-in above */
 .pop { animation: pop .45s var(--spring) both; }
@@ -697,7 +750,7 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 @keyframes bump { 40% { transform: scale(1.3); } }
 
 /* Tap ripple (js: util.js) */
-.btn, .tile, .icon-btn, .keypad button, .track, .back-btn, .letter-card { position: relative; overflow: hidden; }
+.btn, .tile, .icon-btn, .keypad button, .back-btn, .letter-card { position: relative; overflow: hidden; }
 .ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); pointer-events: none; animation: ripple .65s ease-out forwards; }
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
 
@@ -714,7 +767,8 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
   .tile:hover .tile-icon { animation: wiggleIcon .6s ease; }
   .icon-btn:not(:disabled):hover, .sfx-btn:hover, .pill-toggle:hover { transform: scale(1.08); }
   .back-btn:hover { transform: translateX(-2px); box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .track:hover { transform: translateY(-2px); box-shadow: var(--shadow), inset 0 0 0 1.5px var(--border); }
+  .song-card:hover { transform: rotate(0) translateY(-4px) scale(1.02); }
+  .sc-play:hover { transform: scale(1.1); }
   .keypad button:hover { background: var(--soft); }
   .polaroid:hover { transform: rotate(0) translateY(-4px) scale(1.02); }
   .letter-card:hover { transform: translateY(-2px); }
@@ -776,14 +830,15 @@ main { position: relative; z-index: 1; }
 @keyframes ambient { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: .55; } 90% { opacity: .4; } 100% { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
 body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opacity: .5; }
 
-/* ---- Reduced motion ---- */
-/* Animations are cut short when her phone asks for less motion, EXCEPT inside
-   elements marked class="motion-ok" (the envelope opening and the letter
-   unfolding, which she starts herself with a tap). The garden's sway is
-   gentler in that case (garden.js → WIND.calm). */
+/* ---- Reduced motion ----
+   If her phone asks for less motion, the never-ending background loops stop
+   (floating hearts, drifting clouds and petals, idle floating, pulsing).
+   One-time animations (screens fading in, cards settling, flips, the letter
+   opening) still play, because they are short and happen when she taps.
+   The garden still sways, just more gently (garden.js → WIND.calm).     */
 @media (prefers-reduced-motion: reduce) {
-  :not(.motion-ok, .motion-ok *), :not(.motion-ok, .motion-ok *)::before, :not(.motion-ok, .motion-ok *)::after {
-    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
-  }
-  .envelope:not(.opening) { animation: none; }   /* no idle floating */
+  .ambient, .g-petals { display: none; }
+  .g-cloud, .envelope:not(.opening), .spicy-blank-emoji, .music-pill.playing .pill-cover,
+  .now-playing.is-playing .np-cover .cover, .cam-frame:not(.live) .corner, #pcUnlock.ready,
+  .letter-card.unlocked::after, .hold-btn:not(.holding), .garden .flower:not(.open) .bud { animation: none !important; }
 }

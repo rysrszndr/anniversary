@@ -63,12 +63,15 @@ anniversary-site/
 |---|---|---|
 | Any text, songs, photos, quiz, notes, reasons, the letter | `public/content.js` | the `[placeholders]` |
 | Sound effects on/off by default | `public/content.js` | `soundEffects` |
-| Loudness / pitch of the sound effects | `public/js/sfx.js` | `VOLUME`, `SOUNDS` |
+| Loudness, echo and notes of the sound effects | `public/js/sfx.js` | `VOLUME`, `ECHO`, `SOUNDS` |
+| How slowly screens and cards come in | `public/css/styles.css` | `--enter-…` and `--deal-…` under "Entrances" |
+| Tilt of the song cards / photos | `public/js/songs.js`, `public/js/photos.js` | `TILTS` |
 | Room names, icons, tile colours | `public/js/app.js` | `ROOMS` |
 | Album covers for the songs | `public/covers/` + `public/content.js` | `cover: "covers/song1.jpg"` |
 | Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
 | Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
-| Typing speed of the letter | `public/js/letter.js` | `TYPE_MS` |
+| Typing speed of the letter, envelope animation timing | `public/js/letter.js` | `TYPE_MS`, `OPEN` |
+| Garden sway strength | `public/js/garden.js` | `WIND` |
 | How long to hold in the spicy corner | `public/js/spicy.js` | `HOLD_MS` |
 | Spicy corner content (blank for now) | `public/index.html` | `<div id="spicyContent">` |
 | Colours and fonts of the whole site | `public/css/styles.css` | `:root` at the top |
@@ -94,7 +97,7 @@ Lines marked ✏️ in the code are the ones meant for editing.
    A missing or misspelled file just shows a coloured square or drawn record instead of a broken image.
    More or fewer photos/songs: add or remove lines in `content.js`.
    Spotify, YouTube and Apple Music links **cannot** play in the background player. Put those in
-   `link` instead; that adds a small "open" icon next to the song.
+   `link` instead; that adds a small "open" button on the back of the song's card.
 
    ⚠️ **Make the GitHub repo private before you put real photos or songs in it.** They are committed
    to git so the hosted site can show them.
@@ -164,10 +167,11 @@ To update content later, edit `content.js` and run `npx netlify-cli deploy --pro
 
 Real buttons and labels throughout, 44px+ tap targets, keyboard support (passcode digits,
 garden flowers, hold-to-reveal with Enter/Space), and screen-reader text for the letter.
-If her phone is set to reduce motion (`prefers-reduced-motion`), most animations and the typewriter are skipped. Two exceptions: the garden still sways, just more gently (`WIND.calm` in `garden.js`), and the envelope opening still plays, because she starts it herself (anything marked `class="motion-ok"` in `index.html`).
+If her phone is set to reduce motion (`prefers-reduced-motion`), the never-ending background loops stop (floating hearts, clouds, petals, pulsing). One-time animations (screens fading in, cards settling, flips, the letter opening) still play, and the garden still sways, just more gently (`WIND.calm` in `garden.js`).
 
-Sound effects are synthesised in the browser (no files). She can mute them with the speaker
-button in the top bar. An iPhone in silent mode mutes the effects but not the music.
+Sound effects are synthesised in the browser (no files): soft music-box bells, a kalimba,
+a felt piano, real-sounding paper (crinkles, the letter sliding out and unfolding) and airy
+swishes, with a gentle room echo. She can mute them with the speaker button in the top bar. An iPhone in silent mode mutes the effects but not the music.
 
 ## 8. Parked extras (not built yet)
 
