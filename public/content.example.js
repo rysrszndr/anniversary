@@ -7,7 +7,14 @@
    3. In any text you can write {nickname} or {creator}; they get filled in.
    4. Save, then refresh the page. Add ?reset to the address to start over.
 
-   Keep content.js, public/photos/ and public/audio/ OUT of any public repo.
+   PICTURES AND SONGS: placeholder files are already in place, so you can
+   just swap them for real ones with the SAME file name:
+     public/audio/song1.mp3 … song5.mp3    (the songs)
+     public/covers/song1.jpg … song5.jpg   (album covers, square)
+     public/photos/photo1.jpg … photo10.jpg (photos, portrait fits best)
+   Want a different name (e.g. beach.jpg)? Change the path below to match.
+   ⚠️ Make the GitHub repo PRIVATE before you put real photos, songs or
+   this file in it.
    Note: everything here is still downloadable by anyone who has the site
    link, because it runs in the browser. Treat the link itself as the secret.
    ========================================================================== */
@@ -57,32 +64,33 @@ window.CONTENT = {
               Spotify / YouTube pages can NOT play here.
      cover  = the album cover: put the image in public/covers/ and write
               e.g. "covers/song1.jpg" (square images look best, ~500px).
-              Leave it "" to show a pretty placeholder instead.
+              Leave it "" to show a drawn record instead.
      link   = optional, shown as a small "open" icon (e.g. a Spotify link).
      reason = the one line about why it reminds you of her / of you two.   */
   songs: [
-    { title: "[Song 1]", artist: "[Artist 1]", reason: "[Why this one reminds me of you]", src: "", cover: "", link: "" },
-    { title: "[Song 2]", artist: "[Artist 2]", reason: "[The one from our first call]", src: "", cover: "", link: "" },
-    { title: "[Song 3]", artist: "[Artist 3]", reason: "[The one we both sang badly]", src: "", cover: "", link: "" },
-    { title: "[Song 4]", artist: "[Artist 4]", reason: "[The one I play when I miss you]", src: "", cover: "", link: "" },
-    { title: "[Song 5]", artist: "[Artist 5]", reason: "[Our song, obviously]", src: "", cover: "", link: "" },
+    { title: "[Song 1]", artist: "[Artist 1]", reason: "[Why this one reminds me of you]", src: "audio/song1.mp3", cover: "covers/song1.jpg", link: "" },
+    { title: "[Song 2]", artist: "[Artist 2]", reason: "[The one from our first call]", src: "audio/song2.mp3", cover: "covers/song2.jpg", link: "" },
+    { title: "[Song 3]", artist: "[Artist 3]", reason: "[The one we both sang badly]", src: "audio/song3.mp3", cover: "covers/song3.jpg", link: "" },
+    { title: "[Song 4]", artist: "[Artist 4]", reason: "[The one I play when I miss you]", src: "audio/song4.mp3", cover: "covers/song4.jpg", link: "" },
+    { title: "[Song 5]", artist: "[Artist 5]", reason: "[Our song, obviously]", src: "audio/song5.mp3", cover: "covers/song5.jpg", link: "" },
   ],
 
   /* ---- SCREEN 6: Photos (8 to 12) -------------------------------------
      src     = a file in public/photos/, e.g. "photos/beach.jpg"
+               (leave it "" to show a plain coloured square)
      label   = short text under the photo on the front (optional)
      caption = what she reads when she flips the photo over             */
   photos: [
-    { src: "", label: "[Date or place 1]", caption: "[Caption on the back of photo 1]" },
-    { src: "", label: "[Date or place 2]", caption: "[Caption on the back of photo 2]" },
-    { src: "", label: "[Date or place 3]", caption: "[Caption on the back of photo 3]" },
-    { src: "", label: "[Date or place 4]", caption: "[Caption on the back of photo 4]" },
-    { src: "", label: "[Date or place 5]", caption: "[Caption on the back of photo 5]" },
-    { src: "", label: "[Date or place 6]", caption: "[Caption on the back of photo 6]" },
-    { src: "", label: "[Date or place 7]", caption: "[Caption on the back of photo 7]" },
-    { src: "", label: "[Date or place 8]", caption: "[Caption on the back of photo 8]" },
-    { src: "", label: "[Date or place 9]", caption: "[Caption on the back of photo 9]" },
-    { src: "", label: "[Date or place 10]", caption: "[Caption on the back of photo 10]" },
+    { src: "photos/photo1.jpg", label: "[Date or place 1]", caption: "[Caption on the back of photo 1]" },
+    { src: "photos/photo2.jpg", label: "[Date or place 2]", caption: "[Caption on the back of photo 2]" },
+    { src: "photos/photo3.jpg", label: "[Date or place 3]", caption: "[Caption on the back of photo 3]" },
+    { src: "photos/photo4.jpg", label: "[Date or place 4]", caption: "[Caption on the back of photo 4]" },
+    { src: "photos/photo5.jpg", label: "[Date or place 5]", caption: "[Caption on the back of photo 5]" },
+    { src: "photos/photo6.jpg", label: "[Date or place 6]", caption: "[Caption on the back of photo 6]" },
+    { src: "photos/photo7.jpg", label: "[Date or place 7]", caption: "[Caption on the back of photo 7]" },
+    { src: "photos/photo8.jpg", label: "[Date or place 8]", caption: "[Caption on the back of photo 8]" },
+    { src: "photos/photo9.jpg", label: "[Date or place 9]", caption: "[Caption on the back of photo 9]" },
+    { src: "photos/photo10.jpg", label: "[Date or place 10]", caption: "[Caption on the back of photo 10]" },
   ],
   /* How many photos per page (pages are swiped or paged with the arrows) */
   photosPerPage: 6,

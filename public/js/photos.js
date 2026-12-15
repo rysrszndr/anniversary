@@ -26,10 +26,11 @@
 
     /** Build one polaroid (front = photo + label, back = caption). */
     function card(p, i) {
+      const placeholder = () => h('span', { class: 'pol-placeholder', style: `background:${PLACEHOLDER_TINTS[i % PLACEHOLDER_TINTS.length]}` }, `[Photo ${i + 1}]`);
+      const img = p.src ? h('img', { src: p.src, alt: '', loading: 'lazy', decoding: 'async' }) : null;
+      if (img) img.onerror = () => img.replaceWith(placeholder());   // file missing or misspelled → coloured square
       const front = h('span', { class: 'pol-face pol-front' },
-        p.src
-          ? h('img', { src: p.src, alt: '', loading: 'lazy', decoding: 'async' })
-          : h('span', { class: 'pol-placeholder', style: `background:${PLACEHOLDER_TINTS[i % PLACEHOLDER_TINTS.length]}` }, `[Photo ${i + 1}]`),
+        img || placeholder(),
         h('span', { class: 'pol-label' }, fill(p.label || '')));
       const back = h('span', { class: 'pol-face pol-back' }, h('span', { class: 'pol-caption' }, fill(p.caption || '')));
       const btn = h('button', {

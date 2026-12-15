@@ -474,16 +474,9 @@ h1:focus-visible { outline: none; }
 .g-cloud.c3 { width: 26%; opacity: .85; animation-duration: 36s; }
 @keyframes cloud { from { transform: translateX(-35%); } to { transform: translateX(45%); } }
 
-/* Everything that sways: whole flowers and grass clumps pivot at their base */
-.garden .sway { transform-box: view-box; transform-origin: 0 0; animation: sway var(--sd, 5s) ease-in-out var(--sdel, 0s) infinite alternate; }
-@keyframes sway { from { transform: rotate(calc(var(--amp, 2deg) * -1)); } to { transform: rotate(var(--amp, 2deg)); } }
-/* Flower heads also nod a little on their own */
-.garden .nod { transform-box: view-box; transform-origin: 0 0; animation: nod var(--nd, 5s) ease-in-out var(--ndel, 0s) infinite alternate; }
-@keyframes nod { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-/* A breeze (tap the sky) */
-.garden.gust .sway { animation: gust 2.4s ease-in-out 1; }
+/* Swaying (stems, heads, grass) is done in garden.js → "Wind", not here.
+   A breeze (tap the sky) also speeds the clouds up for a moment: */
 .garden.gust .g-cloud { animation-duration: 6s; }
-@keyframes gust { 0% { transform: rotate(0); } 18% { transform: rotate(11deg); } 42% { transform: rotate(-4deg); } 62% { transform: rotate(6deg); } 82% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
 
 /* Blooming: the bud shrinks away, petals unfurl one after another, then the centre */
 .garden .petal { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.25, .05); opacity: 0;
@@ -604,15 +597,23 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 /* ==========================================================================
    11. The letter
    ========================================================================== */
+/* Opening, in 4 steps (letter.js adds the classes; timings in letter.js → OPEN):
+   .opening → wiggle + seal pops off   .open → flap swings up
+   .out     → letter slides out        .envelope-stage.leaving → envelope sinks, letter grows
+   then the sheet below plays .unfold. */
 .envelope-stage { display: grid; justify-items: center; gap: 18px; padding-top: 8vh; }
+.envelope-stage > p { transition: opacity .35s ease; }
+.envelope-stage.leaving > p { opacity: 0; }
 .envelope { position: relative; width: 290px; height: 190px; border: 0; padding: 0; background: none; perspective: 900px; }
-.envelope:not(.open) { animation: float 3s ease-in-out infinite; }
+.envelope:not(.opening) { animation: float 3s ease-in-out infinite; }
+.envelope.opening { animation: envWiggle .42s ease-in-out; }
+@keyframes envWiggle { 20% { transform: rotate(-4deg) scale(1.03); } 45% { transform: rotate(3.5deg) scale(1.05); } 70% { transform: rotate(-2deg) scale(1.03); } 100% { transform: none; } }
 @keyframes float { 50% { transform: translateY(-8px) rotate(-1deg); } }
 .env-back { position: absolute; inset: 0; border-radius: 12px; background: #E44C83; box-shadow: var(--shadow); }
 .env-paper {
   position: absolute; left: 16px; right: 16px; top: 14px; height: 160px; border-radius: 6px;
   background: repeating-linear-gradient(transparent 0 15px, #F6D3DE 15px 16px), #FFFDF6; background-position: 0 30px;
-  transition: transform .8s var(--ease-out) .55s;
+  transition: transform .9s var(--ease-out), opacity .5s ease;
 }
 .env-front {
   position: absolute; inset: 0; border-radius: 12px; z-index: 2;
@@ -624,16 +625,19 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 .env-flap {
   position: absolute; left: 0; right: 0; top: 0; height: 112px; z-index: 3;
   clip-path: polygon(0 0, 100% 0, 50% 100%); background: #D93C74; border-radius: 12px 12px 0 0;
-  transform-origin: top center; transition: transform .6s ease-in, z-index 0s .3s;
+  transform-origin: top center; transition: transform .65s cubic-bezier(.5, 0, .3, 1.25), z-index 0s .32s, opacity .5s ease;
 }
 .env-seal {
   position: absolute; z-index: 4; left: 50%; top: 88px; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%;
   display: grid; place-items: center; background: #9E1149; color: #FFD0E0; font-size: 1.3rem;
-  box-shadow: 0 4px 10px -2px rgba(58, 26, 40, .5), inset 0 0 0 4px #B51658; transition: opacity .25s, transform .25s;
+  box-shadow: 0 4px 10px -2px rgba(58, 26, 40, .5), inset 0 0 0 4px #B51658; transition: opacity .35s ease .05s, transform .4s cubic-bezier(.3, 1.4, .6, 1);
 }
-.envelope.open .env-seal { opacity: 0; transform: scale(.6); }
-.envelope.open .env-flap { transform: rotateX(180deg); z-index: 0; }
-.envelope.open .env-paper { transform: translateY(-110px); }
+.envelope.opening .env-seal { opacity: 0; transform: translateY(-46px) rotate(-25deg) scale(1.5); }
+.envelope.open .env-flap { transform: rotateX(180deg); z-index: -1; }   /* -1: the letter passes in front of it */
+.envelope.out .env-paper { transform: translateY(-118px); }
+.envelope { transition: transform .5s cubic-bezier(.5, 0, .75, 0), opacity .4s ease .1s; }
+.envelope-stage.leaving .envelope { transform: translateY(130px) scale(.9); opacity: 0; }       /* envelope sinks away… */
+.envelope-stage.leaving .env-paper { z-index: 5; transform: translateY(-270px) scale(1.15); transition-duration: .5s; }  /* …the letter keeps rising */
 .letter-sheet {
   width: 100%; text-align: left; padding: 30px 24px 18px; border-radius: 8px;
   background: repeating-linear-gradient(transparent 0 31px, #F6D3DE 31px 32px), #FFFDF6;
@@ -641,6 +645,21 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
   min-height: 300px;
 }
 .letter-sheet.rise { animation: rise .8s var(--ease-out) both; }
+/* Coming out of the envelope: the letter unfolds towards her, with a soft shine */
+.letter-sheet { position: relative; overflow: hidden; transform-origin: 50% 0; }
+.letter-sheet.unfold { animation: letterUnfold 1.1s var(--ease-out) both; }
+@keyframes letterUnfold {
+  0% { opacity: 0; transform: perspective(1100px) translateY(-40px) rotateX(-80deg) scale(.72); }
+  22% { opacity: 1; }
+  68% { transform: perspective(1100px) rotateX(9deg) scale(1.015); }
+  100% { opacity: 1; transform: none; }
+}
+.letter-sheet.unfold::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%);
+  transform: translateX(-110%); animation: letterShine 1.2s ease-out .55s forwards;
+}
+@keyframes letterShine { to { transform: translateX(110%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(50px) scale(.96); } }
 .letter-typed p { margin: 0 0 32px; font-family: var(--display); font-style: italic; font-size: 1.15rem; line-height: 32px; white-space: pre-wrap; }
 .letter-typed .l-greeting { font-weight: 700; font-size: 1.3rem; }
@@ -758,6 +777,13 @@ main { position: relative; z-index: 1; }
 body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opacity: .5; }
 
 /* ---- Reduced motion ---- */
+/* Animations are cut short when her phone asks for less motion, EXCEPT inside
+   elements marked class="motion-ok" (the envelope opening and the letter
+   unfolding, which she starts herself with a tap). The garden's sway is
+   gentler in that case (garden.js → WIND.calm). */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  :not(.motion-ok, .motion-ok *), :not(.motion-ok, .motion-ok *)::before, :not(.motion-ok, .motion-ok *)::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+  }
+  .envelope:not(.opening) { animation: none; }   /* no idle floating */
 }

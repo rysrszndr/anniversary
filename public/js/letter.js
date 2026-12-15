@@ -1,20 +1,33 @@
 /* ==========================================================================
    letter.js: SCREEN 11, the letter (unlocked after all 6 rooms).
    --------------------------------------------------------------------------
-   Tap the envelope → it opens → the letter types itself out → the finale
+   Tap the envelope → it wiggles, the heart seal pops off, the flap swings
+   open, the letter slides out, the envelope sinks away and the letter
+   unfolds → it types itself out → the finale
    "Happy 1st anniversary" with "Read again" and "Back to hub".
    "Show it all" skips the typing.
 
    ✏️ The letter text is in content.js → letter.
    ✏️ Typing speed: TYPE_MS (per letter) and the pauses after . , below.
+   ✏️ Opening animation: the timings are in OPEN (milliseconds); the moves
+      themselves are in styles.css, "11. The letter".
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, h, fill, wait, reducedMotion, replay } = A.util;
+  const { C, $, h, fill, wait, reducedMotion, replay, burstAt } = A.util;
 
   const TYPE_MS = 26;        // milliseconds per letter
   const PAUSE_STOP = 260;    // after . ! ?
   const PAUSE_COMMA = 140;   // after , ; :
+
+  /* Opening animation timings (ms). They play even when her phone asks for
+     reduced motion, because she starts them herself with a tap. */
+  const OPEN = {
+    wiggle: 420,   // envelope wiggles, seal pops off
+    flap: 650,     // flap swings open
+    slide: 900,    // letter slides up out of the envelope
+    away: 480,     // envelope sinks and fades, letter unfolds
+  };
 
   A.initLetter = function ({ onHub }) {
     const L = C.letter || {};
@@ -43,7 +56,9 @@
     function reset() {
       run++;
       stage.hidden = false;
-      env.classList.remove('open');
+      stage.classList.remove('leaving');
+      env.classList.remove('opening', 'open', 'out');
+      sheet.classList.remove('unfold');
       env.disabled = false;
       sheet.hidden = true;
       end.hidden = true;
@@ -52,25 +67,46 @@
 
     /** Open the envelope, then start typing. */
     async function open() {
+      const my = ++run;
       env.disabled = true;
+      // 1. A little wiggle, and the heart seal pops off with sparkles
+      env.classList.add('opening');
+      A.sfx.play('pop');
+      burstAt($('.env-seal', env), { count: 10, chars: ['♥', '♡', '✦'] });
+      await wait(OPEN.wiggle);
+      if (my !== run) return;
+      // 2. The flap swings open
       env.classList.add('open');
       A.sfx.play('open');
-      await wait(reducedMotion() ? 0 : 1400);
+      await wait(OPEN.flap);
+      if (my !== run) return;
+      // 3. The letter slides up out of the envelope
+      env.classList.add('out');
+      A.sfx.play('paper');
+      await wait(OPEN.slide);
+      if (my !== run) return;
+      // 4. The envelope sinks away while the letter grows towards her
+      stage.classList.add('leaving');
+      A.sfx.play('reveal');
+      await wait(OPEN.away);
+      if (my !== run) return;
       stage.hidden = true;
-      play();
+      play(true);
     }
 
-    /** Type the letter out, block by block. */
-    async function play() {
+    /** Type the letter out, block by block. fromEnvelope = unfold it first. */
+    async function play(fromEnvelope) {
       const my = ++run;
       skipping = reducedMotion();
       sheet.hidden = false;
       end.hidden = true;
       skipBtn.hidden = skipping;
       typed.replaceChildren();
-      replay(sheet, 'rise');
+      sheet.classList.remove('rise', 'unfold');
+      replay(sheet, fromEnvelope ? 'unfold' : 'rise');
+      if (fromEnvelope) setTimeout(() => burstAt(sheet, { count: 18, chars: ['♥', '✦', '♡', '✧'] }), 500);
       window.scrollTo({ top: 0 });
-      await wait(skipping ? 0 : 500);
+      await wait(skipping ? 0 : fromEnvelope ? 1100 : 500);
       for (const b of blocks) {
         if (my !== run) return;
         const p = h('p', { class: b.cls });
@@ -115,7 +151,7 @@
 
     env.addEventListener('click', open);
     skipBtn.addEventListener('click', () => { skipping = true; });
-    $('#letterAgain').addEventListener('click', () => { play(); });
+    $('#letterAgain').addEventListener('click', () => { play(false); });
     $('#letterHub').addEventListener('click', onHub);
 
     return { show: reset, hide: () => { run++; } };
