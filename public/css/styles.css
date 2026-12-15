@@ -160,7 +160,10 @@ h1:focus-visible { outline: none; }
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
-.topbar .back-btn[hidden] + .music-pill { margin-left: auto; }
+.topbar-right { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
+.sfx-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--border); transition: transform .2s var(--spring); }
+.sfx-btn svg { width: 20px; height: 20px; }
+.sfx-btn[aria-pressed="true"] { color: var(--muted); }
 .back-btn {
   display: inline-flex; align-items: center; gap: 2px;
   min-height: 44px; padding: 0 14px 0 6px; border: 0; border-radius: 999px;
@@ -168,7 +171,7 @@ h1:focus-visible { outline: none; }
   box-shadow: inset 0 0 0 1.5px var(--border);
 }
 .music-pill {
-  display: flex; align-items: center; min-width: 0; max-width: 62%;
+  display: flex; align-items: center; min-width: 0; max-width: 210px;
   background: var(--card); border-radius: 999px; padding: 3px;
   box-shadow: inset 0 0 0 1.5px var(--border);
 }
@@ -436,38 +439,80 @@ h1:focus-visible { outline: none; }
 .quiz-msg { margin: 6px 0 8px; font-size: 1.1rem; font-weight: 600; }
 
 /* ==========================================================================
-   8. Garden
+   8. Garden  (✏️ drawing + flowers live in js/garden.js)
    ========================================================================== */
-.garden { position: relative; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow-soft), inset 0 0 0 1.5px var(--soft); user-select: none; -webkit-user-select: none; }
-.garden-svg { width: 100%; height: auto; }
-.garden .soil { cursor: copy; }
-.g-cloud { animation: drift 14s ease-in-out infinite alternate; }
-@keyframes drift { to { transform: translateX(150px); } }
-.g-sun { animation: sunPulse 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes sunPulse { 50% { transform: scale(1.08); } }
-.flower { cursor: pointer; }
-.flower:focus-visible { outline: none; }
-.flower:focus-visible .bud, .flower:focus-visible .bloom { filter: drop-shadow(0 0 4px var(--accent)); }
-.flower .bud, .flower .bloom { transform-box: fill-box; transform-origin: center; transition: transform .7s var(--spring), opacity .3s; }
-.flower .bloom { transform: scale(0) rotate(-90deg); opacity: 0; }
-.flower.open .bud { transform: scale(0); opacity: 0; }
-.flower.open .bloom { transform: scale(1) rotate(0); opacity: 1; }
-.flower:not(.open) .bud { animation: budWiggle 2.6s ease-in-out infinite; }
-@keyframes budWiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-8deg); } 92% { transform: rotate(8deg); } }
-.flower.open { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes sway { 50% { transform: rotate(1.6deg); } }
-.grow { transform-box: fill-box; transform-origin: 50% 100%; }
-.grow.sprout { animation: sprout .7s var(--ease-out) both; }
-@keyframes sprout { from { transform: scaleY(0) scaleX(.6); } }
+.garden {
+  position: relative; aspect-ratio: 360 / 540; border-radius: 26px; overflow: hidden; isolation: isolate;
+  box-shadow: var(--shadow-soft), inset 0 0 0 1.5px var(--soft); user-select: none; -webkit-user-select: none;
+  background: #FFF0E4;
+}
+.garden-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.g-front { pointer-events: none; }
+.g-mid .soil { cursor: copy; }
+.g-clouds, .g-petals, .g-vignette { position: absolute; inset: 0; pointer-events: none; }
+.g-vignette { background: radial-gradient(ellipse at 70% 15%, rgba(255, 230, 170, .25), transparent 45%), radial-gradient(ellipse at 50% 40%, transparent 60%, rgba(58, 26, 40, .16)); }
+
+/* Clouds drift slowly back and forth */
+.g-cloud { position: absolute; width: 30%; animation: cloud 30s ease-in-out infinite alternate; }
+.g-cloud svg { width: 100%; height: auto; filter: drop-shadow(0 4px 6px rgba(194, 24, 91, .08)); }
+.g-cloud.c1 { width: 34%; opacity: .95; }
+.g-cloud.c2 { width: 22%; opacity: .75; animation-duration: 42s; animation-direction: alternate-reverse; }
+.g-cloud.c3 { width: 26%; opacity: .85; animation-duration: 36s; }
+@keyframes cloud { from { transform: translateX(-35%); } to { transform: translateX(45%); } }
+
+/* Everything that sways: whole flowers and grass clumps pivot at their base */
+.garden .sway { transform-box: view-box; transform-origin: 0 0; animation: sway var(--sd, 5s) ease-in-out var(--sdel, 0s) infinite alternate; }
+@keyframes sway { from { transform: rotate(calc(var(--amp, 2deg) * -1)); } to { transform: rotate(var(--amp, 2deg)); } }
+/* Flower heads also nod a little on their own */
+.garden .nod { transform-box: view-box; transform-origin: 0 0; animation: nod var(--nd, 5s) ease-in-out var(--ndel, 0s) infinite alternate; }
+@keyframes nod { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+/* A breeze (tap the sky) */
+.garden.gust .sway { animation: gust 2.4s ease-in-out 1; }
+.garden.gust .g-cloud { animation-duration: 6s; }
+@keyframes gust { 0% { transform: rotate(0); } 18% { transform: rotate(11deg); } 42% { transform: rotate(-4deg); } 62% { transform: rotate(6deg); } 82% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
+
+/* Blooming: the bud shrinks away, petals unfurl one after another, then the centre */
+.garden .petal { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.25, .05); opacity: 0;
+  transition: transform .85s cubic-bezier(.34, 1.45, .64, 1), opacity .35s ease; transition-delay: calc(var(--d, 0) * 1ms); }
+.garden .open .petal { transform: none; opacity: 1; }
+.garden .disc { transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .6s var(--spring) .1s; }
+.garden .open .disc { transform: none; }
+.garden .bud { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .35s ease, opacity .3s ease; }
+.garden .open .bud { transform: scale(.4); opacity: 0; }
+.garden .flower:not(.open) .bud { animation: budWiggle 2.6s ease-in-out infinite; }
+@keyframes budWiggle { 0%, 78%, 100% { transform: rotate(0); } 84% { transform: rotate(-9deg); } 92% { transform: rotate(9deg); } }
+.garden .tappable { cursor: pointer; }
+.garden .tappable:focus-visible { outline: none; }
+.garden .tappable:focus-visible .nod { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px var(--accent)); }
+@media (hover: hover) { .garden .tappable:not(.open):hover .bud { filter: brightness(1.12); } }
+
+/* A newly planted flower grows up from the soil */
+.garden .grow { transform-box: view-box; transform-origin: 0 0; }
+.garden .grow.sprout { animation: sprout .9s var(--ease-out) both; }
+@keyframes sprout { from { transform: scale(.35, 0); } }
+
+/* Petals drifting down */
+.g-petals span {
+  position: absolute; top: -4%; left: var(--x); width: 9px; height: 6px; border-radius: 70% 30% 70% 30%;
+  background: var(--c); opacity: 0; animation: petalFall var(--t) linear var(--del) infinite;
+}
+@keyframes petalFall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  10% { opacity: .9; }
+  50% { transform: translate(40px, 280px) rotate(260deg); }
+  100% { transform: translate(-10px, 580px) rotate(560deg); opacity: 0; }
+}
+
+/* The little note bubble above a flower */
 .garden-note {
-  position: absolute; z-index: 2; transform: translateX(-50%); width: max-content; max-width: 62%;
+  position: absolute; z-index: 3; transform: translate(-50%, -100%); width: max-content; max-width: 62%;
   padding: 10px 14px; border-radius: 16px; background: #fff; color: var(--text);
   font-family: var(--display); font-style: italic; font-size: 1rem; line-height: 1.35; text-align: center;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow); pointer-events: none;
 }
 .garden-note::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
 .garden-note.pop { animation: notePop .45s var(--spring) both; }
-@keyframes notePop { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.85); } }
+@keyframes notePop { from { opacity: 0; transform: translate(-50%, -85%) scale(.85); } }
 .garden.celebrate { animation: glow 1.6s ease 2; }
 @keyframes glow { 50% { box-shadow: 0 0 0 6px var(--sun), var(--shadow); } }
 .done-msg { margin: 0; text-align: center; font-family: var(--display); font-style: italic; font-weight: 700; font-size: 1.25rem; color: var(--accent); animation: pop .5s var(--spring); }
@@ -527,43 +572,13 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 .hold-label { position: relative; display: grid; gap: 6px; justify-items: center; font-weight: 700; line-height: 1.3; }
 .hold-emoji { font-size: 2.2rem; line-height: 1; }
 .spicy-content.reveal { animation: screenIn .6s var(--ease-out) both; }
-.note-card { display: grid; gap: 14px; }
-.note-text { margin: 0; font-family: var(--display); font-style: italic; font-size: 1.3rem; line-height: 1.4; }
-.note-text.fade { animation: pop .4s var(--spring); }
-.coupons { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
-.coupon {
-  position: relative; display: flex; align-items: stretch; border-radius: 18px; overflow: hidden;
-  background: linear-gradient(135deg, #5E2D44, #4C2436); box-shadow: var(--shadow-soft);
+/* The blank "coming soon" card (✏️ text: content.js → spicy.placeholder) */
+.spicy-blank {
+  display: grid; place-items: center; gap: 12px; min-height: 240px; text-align: center;
+  background: transparent; box-shadow: inset 0 0 0 2px var(--border); border-radius: var(--radius);
 }
-.coupon::before, .coupon::after { content: ''; position: absolute; right: 96px; width: 18px; height: 18px; border-radius: 50%; background: var(--wine); margin-right: -9px; }
-.coupon::before { top: -9px; } .coupon::after { bottom: -9px; }
-.coupon-body { flex: 1; display: grid; gap: 2px; padding: 16px; border-right: 2px dashed var(--border); min-width: 0; }
-.coupon-kicker { font-size: .72rem; text-transform: uppercase; letter-spacing: .16em; color: var(--accent); font-weight: 700; }
-.coupon-title { font-weight: 700; font-size: 1.05rem; }
-.coupon-detail { font-size: .85rem; color: var(--muted); }
-.coupon-btn { flex: none; width: 96px; border: 0; background: transparent; color: var(--accent); font-weight: 700; min-height: 64px; }
-.coupon.claimed { opacity: .7; }
-.coupon.claimed .coupon-title { text-decoration: line-through; text-decoration-thickness: 2px; }
-.coupon.claimed .coupon-btn { color: #9FE0B5; }
-.spinner-wrap { position: relative; width: 248px; height: 248px; margin: 14px auto 4px; }
-.spinner {
-  position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(#C2185B 0 45deg, #FF8A4C 45deg 90deg, #C2185B 90deg 135deg, #FF8A4C 135deg 180deg, #C2185B 180deg 225deg, #FF8A4C 225deg 270deg, #C2185B 270deg 315deg, #FF8A4C 315deg 360deg);
-  box-shadow: 0 0 0 8px #4C2436, 0 0 0 10px var(--border), var(--shadow);
-  transition: transform 3.2s cubic-bezier(.15, .85, .2, 1);
-}
-.spinner::after { content: '♥'; position: absolute; inset: 37%; border-radius: 50%; display: grid; place-items: center; background: var(--wine); color: var(--accent); font-size: 1.6rem; box-shadow: 0 0 0 4px var(--border); }
-.spinner .seg-label {
-  position: absolute; left: 50%; top: 50%; width: 64px; height: 20px; margin: -10px 0 0 -32px;
-  display: grid; place-items: center; transform: rotate(var(--a)) translateY(-84px);
-  font-size: .8rem; font-weight: 700; color: #fff; letter-spacing: .06em; text-transform: uppercase;
-}
-.spinner-pointer { position: absolute; z-index: 2; top: -16px; left: 50%; margin-left: -13px; width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 24px solid #fff; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); }
-.td-result { text-align: center; margin-top: 6px; display: grid; gap: 6px; }
-.td-result p { margin: 0; font-family: var(--display); font-style: italic; font-size: 1.25rem; line-height: 1.4; }
-.td-kind { justify-self: center; padding: 3px 14px; border-radius: 99px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; color: #3A1A28; }
-.td-kind.truth { background: #FF7AA8; } .td-kind.dare { background: var(--orange); }
-.screen[data-screen="spicy"] #spinBtn { margin: 6px auto 0; }
+.spicy-blank p { margin: 0; color: var(--muted); font-family: var(--display); font-style: italic; font-size: 1.2rem; }
+.spicy-blank-emoji { font-size: 2.6rem; line-height: 1; animation: float 3s ease-in-out infinite; }
 
 /* ==========================================================================
    11. The letter
@@ -618,6 +633,108 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 .hearts { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
 .hearts span { position: absolute; bottom: -40px; left: var(--x); color: var(--gerbera); font-size: calc(var(--s) * 28px); animation: heartUp 3.6s ease-in var(--d) forwards; }
 @keyframes heartUp { to { transform: translateY(-110vh) rotate(25deg); opacity: 0; } }
+
+/* ==========================================================================
+   Motion & feedback (fade-ins, hovers, ripples, celebrations)
+   ========================================================================== */
+
+/* Whole page fades in once the scripts are ready */
+.app { animation: appIn .7s ease both; }
+@keyframes appIn { from { opacity: 0; } }
+
+/* Fade-ins: the parts of each screen appear one after another (js: stagger()) */
+.stagger > * { animation: rise .6s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.screen.active { animation: fadeIn .35s ease both; }
+@keyframes fadeIn { from { opacity: 0; } }
+
+/* Re-declare one-off animations so they win over the fade-in above */
+.pop { animation: pop .45s var(--spring) both; }
+.shake { animation: shake .45s ease both; }
+.fade-swap { animation: fadeSwap .35s ease both; }
+@keyframes fadeSwap { from { opacity: 0; transform: translateY(6px); } }
+.bump { animation: bump .45s var(--spring); }
+@keyframes bump { 40% { transform: scale(1.3); } }
+
+/* Tap ripple (js: util.js) */
+.btn, .tile, .icon-btn, .keypad button, .track, .back-btn, .letter-card { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); pointer-events: none; animation: ripple .65s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+/* Hover effects (only on devices with a mouse) */
+@media (hover: hover) {
+  .btn:not(:disabled):hover { transform: translateY(-2px); }
+  .btn-primary:not(:disabled):hover { box-shadow: 0 16px 30px -12px rgba(194, 24, 91, .6); }
+  .btn-primary::after {
+    content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); transform: skewX(-20deg);
+  }
+  .btn-primary:not(:disabled):hover::after { animation: shine .8s ease; }
+  .tile:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -14px rgba(194, 24, 91, .45), inset 0 0 0 1.5px var(--border); }
+  .tile:hover .tile-icon { animation: wiggleIcon .6s ease; }
+  .icon-btn:not(:disabled):hover, .sfx-btn:hover, .pill-toggle:hover { transform: scale(1.08); }
+  .back-btn:hover { transform: translateX(-2px); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .track:hover { transform: translateY(-2px); box-shadow: var(--shadow), inset 0 0 0 1.5px var(--border); }
+  .keypad button:hover { background: var(--soft); }
+  .polaroid:hover { transform: rotate(0) translateY(-4px) scale(1.02); }
+  .letter-card:hover { transform: translateY(-2px); }
+  .envelope:hover:not(:disabled) .env-seal { transform: scale(1.12); }
+  .link-btn:hover { color: var(--accent-dark); text-decoration-thickness: 2px; }
+  .jar-btn:hover { transform: translateY(-4px) rotate(-1deg); }
+}
+@keyframes shine { to { left: 130%; } }
+@keyframes wiggleIcon { 25% { transform: rotate(-10deg) scale(1.1); } 50% { transform: rotate(8deg) scale(1.1); } 75% { transform: rotate(-4deg); } }
+
+/* Unlock button gently pulses once all 6 digits are in */
+#pcUnlock.ready { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(194, 24, 91, .15), var(--shadow); } }
+
+/* "100% MATCH" stamp on the match card */
+.match-stamp {
+  position: absolute; left: 50%; bottom: 10px; z-index: 2; opacity: 0; white-space: nowrap;
+  transform: translateX(-50%) rotate(-12deg) scale(2.6);
+  padding: 2px 7px; border: 2.5px solid var(--accent); border-radius: 6px; background: rgba(255, 255, 255, .88);
+  color: var(--accent); font-weight: 700; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+}
+.match-stamp.stamped { animation: stamp .45s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+@keyframes stamp { to { opacity: 1; transform: translateX(-50%) rotate(-12deg) scale(1); } }
+
+/* Letter card shimmers once it is unlocked */
+.letter-card.unlocked::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 45%, transparent 60%);
+  background-size: 250% 100%; animation: shimmer 3s ease-in-out infinite;
+}
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* Spicy hold button glows while idle */
+.hold-btn:not(.holding) { animation: holdGlow 2.4s ease-in-out infinite; }
+@keyframes holdGlow { 50% { box-shadow: 0 0 0 10px rgba(255, 122, 168, .12), 0 0 40px rgba(255, 122, 168, .25), var(--shadow); } }
+
+/* Reason slip unfolds */
+.slip-card.unfold { animation: unfold .6s var(--ease-out) both; }
+@keyframes unfold { from { opacity: 0; transform: rotate(-1.2deg) translateY(-30px) scaleY(.2); } 60% { transform: rotate(-1.2deg) scaleY(1.04); } to { opacity: 1; transform: rotate(-1.2deg); } }
+
+/* Now-playing bar glows while music plays */
+.now-playing.is-playing { box-shadow: 0 18px 40px -16px rgba(58, 26, 40, .7), 0 0 0 2px rgba(240, 86, 140, .35); }
+
+/* Celebration bursts (js: burst()) */
+.burst { position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; }
+.burst span { position: absolute; left: 0; top: 0; line-height: 1; animation: burst 1s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes burst {
+  0% { transform: translate(-50%, -50%) scale(.3); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(1); opacity: 0; }
+}
+
+/* Soft floating hearts behind every screen */
+main { position: relative; z-index: 1; }
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.ambient span {
+  position: absolute; bottom: -30px; left: var(--x); font-size: calc(var(--s) * 18px); color: var(--border); opacity: 0;
+  animation: ambient var(--t) linear var(--del) infinite;
+}
+@keyframes ambient { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: .55; } 90% { opacity: .4; } 100% { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
+body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opacity: .5; }
 
 /* ---- Reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {

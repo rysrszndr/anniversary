@@ -12,7 +12,7 @@ Screenshots of every screen (with placeholder content) are in `docs/`.
 
 | Decision | Choice | Why |
 |---|---|---|
-| Framework | None (HTML + CSS + ES modules) | Nothing to build, easy to edit, fast on a phone |
+| Framework | None (plain HTML + CSS + JavaScript) | Nothing to build, easy to edit, fast on a phone, opens by double-clicking |
 | Content | One file: `public/content.js` | Every text, song, photo, quiz Q&A, reason, coupon and the letter in one place |
 | Hosting | **Netlify** (free) | HTTPS by default (needed for the camera), and serverless functions + storage in the same place |
 | Photo saving | Netlify Function → **Netlify Blobs** (private store) | No extra accounts or keys. The store is not public; only the site's own functions can read it |
@@ -28,12 +28,13 @@ anniversary-site/
 │   ├── content.example.js   ← template with [placeholders]
 │   ├── content.js           ← YOUR content (git-ignored)
 │   ├── css/styles.css
-│   ├── js/
-│   │   ├── boot.js          ← loads content.js (or the example), then app.js
-│   │   ├── app.js           ← router, guards, hub, music pill
-│   │   ├── player.js        ← one audio player shared by every screen
+│   ├── js/                  ← every file starts with a comment saying what it does
+│   │   ├── util.js          ← shared helpers, icons, fade-ins, bursts, tap ripple
+│   │   ├── sfx.js           ← sound effects (generated in the browser, no files)
+│   │   ├── player.js        ← one music player shared by every screen
 │   │   ├── passcode.js  camera.js  songs.js  photos.js  quiz.js
-│   │   └── garden.js  jar.js  spicy.js  letter.js  util.js
+│   │   ├── garden.js  jar.js  spicy.js  letter.js
+│   │   └── app.js           ← starts everything, moves between screens, hub
 │   ├── photos/              ← your photos (git-ignored)
 │   └── audio/               ← your songs (git-ignored)
 ├── netlify/functions/
@@ -55,7 +56,23 @@ anniversary-site/
 
 ---
 
-## 2. Add your content
+## 2. What to edit where
+
+| I want to change… | Open | Look for |
+|---|---|---|
+| Any text, songs, photos, quiz, notes, reasons, the letter | `public/content.js` | the `[placeholders]` |
+| Sound effects on/off by default | `public/content.js` | `soundEffects` |
+| Loudness / pitch of the sound effects | `public/js/sfx.js` | `VOLUME`, `SOUNDS` |
+| Room names, icons, tile colours | `public/js/app.js` | `ROOMS` |
+| Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
+| Typing speed of the letter | `public/js/letter.js` | `TYPE_MS` |
+| How long to hold in the spicy corner | `public/js/spicy.js` | `HOLD_MS` |
+| Spicy corner content (blank for now) | `public/index.html` | `<div id="spicyContent">` |
+| Colours and fonts of the whole site | `public/css/styles.css` | `:root` at the top |
+
+Lines marked ✏️ in the code are the ones meant for editing.
+
+## 3. Add your content
 
 1. Open `public/content.js` (if it doesn't exist, copy `public/content.example.js` to it).
 2. Replace every `[placeholder]`. You can write `{nickname}` or `{creator}` in any text.
@@ -66,7 +83,7 @@ anniversary-site/
    That adds a small "open" icon next to the song.
 5. **Passcode:** `passcode: "MMDDYY"`, for example `"031424"` for 14 March 2024.
 
-## 3. Preview on your computer
+## 4. Preview on your computer
 
 ```bash
 npm install
@@ -79,15 +96,10 @@ npx netlify-cli dev
 That serves the site and the photo functions at http://localhost:8888.
 Add `?reset` to the URL to wipe all progress and start over, for example http://localhost:8888/?reset
 
-For a quick look without the photo functions:
+For a quick look, you can also just **double-click `public/index.html`**.
+Everything works except saving the photo (the match screen says so), and the camera may not open in every browser that way.
 
-```bash
-npm run preview
-```
-
-On that preview the photo can't be saved, and the match screen says so.
-
-## 4. Deploy (free, on Netlify)
+## 5. Deploy (free, on Netlify)
 
 Deploy from your computer with the Netlify CLI. It uploads your local folder,
 including the git-ignored `content.js`, photos and audio, so none of them
@@ -120,7 +132,7 @@ Then:
 
 To update content later, edit `content.js` and run `npx netlify-cli deploy --prod` again.
 
-## 5. Privacy and limits (please read)
+## 6. Privacy and limits (please read)
 
 - **Passcode = cute gate, not security.** It is checked in the browser. Anyone who has the link
   and knows how to open developer tools can read `content.js`, including the spicy corner and the letter.
@@ -131,13 +143,16 @@ To update content later, edit `content.js` and run `npx netlify-cli deploy --pro
 - The site sends `noindex` headers so search engines skip it.
 - `.gitignore` keeps `content.js`, `photos/` and `audio/` out of git if you ever put the code in a repo.
 
-## 6. Accessibility notes
+## 7. Sound, motion and accessibility
 
 Real buttons and labels throughout, 44px+ tap targets, keyboard support (passcode digits,
 garden flowers, hold-to-reveal with Enter/Space), and screen-reader text for the letter.
-`prefers-reduced-motion` switches off the typewriter, spins and floating animations.
+`prefers-reduced-motion` switches off the typewriter, swaying and floating animations.
 
-## 7. Parked extras (not built yet)
+Sound effects are synthesised in the browser (no files). She can mute them with the speaker
+button in the top bar. An iPhone in silent mode mutes the effects but not the music.
+
+## 8. Parked extras (not built yet)
 
 12-month timeline, distance map and countdown, "open when" letters, and a year-two voice message.
 Each would be one more tile in `ROOMS` (in `js/app.js`) plus a section in `index.html`.

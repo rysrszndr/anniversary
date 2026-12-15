@@ -1,9 +1,11 @@
 /* ==========================================================================
-   ALL THE PERSONAL CONTENT LIVES HERE.
+   ✏️  ALL THE PERSONAL CONTENT LIVES IN THIS FILE.
    --------------------------------------------------------------------------
+   How to use it:
    1. Copy this file to  public/content.js  (that copy is git-ignored).
-   2. Replace every [placeholder] with the real thing.
-   3. In any text you can write {nickname} or {creator}; they are filled in.
+   2. Replace every [placeholder] with the real thing. Keep the quotes "".
+   3. In any text you can write {nickname} or {creator}; they get filled in.
+   4. Save, then refresh the page. Add ?reset to the address to start over.
 
    Keep content.js, public/photos/ and public/audio/ OUT of any public repo.
    Note: everything here is still downloadable by anyone who has the site
@@ -11,34 +13,50 @@
    ========================================================================== */
 
 window.CONTENT = {
+  /* Your name (shown as "only {creator} can see it", letter signature, …) */
   creator: "[Your name]",
+  /* Her nickname (shown on the welcome screen, match card, letter, …) */
   nickname: "[Her nickname]",
 
-  /* ---- 1. Passcode: the day you first met, as MMDDYY (6 digits) ---- */
-  passcode: "010125",
-  passcodeHint: "[Passcode hint, e.g. Think back to the very first hello. Month, day, year.]",
+  /* Sound effects (taps, chimes, pops). There is also a speaker button in
+     the top bar so she can turn them off. true = on, false = off.        */
+  soundEffects: true,
 
-  /* ---- 2 + 3. Face check joke ---- */
+  /* ---- SCREEN 1: Passcode -------------------------------------------- */
+  /* The day you first met, as MMDDYY. Example: 14 March 2024 = "031424"  */
+  passcode: "010125",
+  /* Shown after a wrong try when she taps the ? key */
+  passcodeHint: "[Passcode hint, e.g. Think back to the very first hello. Month, day, year.]",
+  /* One of these is shown at random after a wrong code */
+  passcodeWrong: ["Nope, not that one.", "Hmm. Try again?", "Close... maybe?", "That is not our day 🙈"],
+
+  /* ---- SCREEN 2: Face check (the joke "security scan") -------------- */
   face: {
     title: "Hold on. Who is this?",
     subtitle: "Security check. This surprise is for one person only.",
+    /* Shown one after another while the camera "scans" */
+    scanLines: ["Scanning face…", "Measuring cuteness…", "Checking that smile…", "Cross-checking with {creator}’s memory…"],
   },
+
+  /* ---- SCREEN 3: Match found ----------------------------------------- */
   match: {
     status: "[Funny status line, e.g. Dangerously cute. Proceed with caution.]",
     savedText: "Photo saved privately. Only {creator} can see it.",
-    // Set to false to never upload the photo (it is then only shown on screen).
+    /* false = never upload the photo (it is then only shown on screen) */
     uploadPhoto: true,
   },
 
-  /* ---- 4. Hub ---- */
+  /* ---- SCREEN 4: Hub -------------------------------------------------- */
   hub: {
     subtitle: "Six little rooms, one letter. Open them all to unlock it.",
   },
 
-  /* ---- 5. Our songs ----
-     src  = an audio file you put in public/audio/ (mp3 or m4a), or a direct
-            link to an audio file. Spotify / YouTube pages cannot play here.
-     link = optional, shown as a small "open" link (e.g. Spotify).          */
+  /* ---- SCREEN 5: Our songs --------------------------------------------
+     src    = an audio file you put in public/audio/ (mp3 or m4a), e.g.
+              "audio/song1.mp3", or a direct link to an audio file.
+              Spotify / YouTube pages can NOT play here.
+     link   = optional, shown as a small "open" icon (e.g. a Spotify link).
+     reason = the one line about why it reminds you of her / of you two.   */
   songs: [
     { title: "[Song 1]", artist: "[Artist 1]", reason: "[Why this one reminds me of you]", src: "", link: "" },
     { title: "[Song 2]", artist: "[Artist 2]", reason: "[The one from our first call]", src: "", link: "" },
@@ -47,9 +65,10 @@ window.CONTENT = {
     { title: "[Song 5]", artist: "[Artist 5]", reason: "[Our song, obviously]", src: "", link: "" },
   ],
 
-  /* ---- 6. Photos (8 to 12). Put files in public/photos/ ----
+  /* ---- SCREEN 6: Photos (8 to 12) -------------------------------------
+     src     = a file in public/photos/, e.g. "photos/beach.jpg"
      label   = short text under the photo on the front (optional)
-     caption = what she sees when she flips it                       */
+     caption = what she reads when she flips the photo over             */
   photos: [
     { src: "", label: "[Date or place 1]", caption: "[Caption on the back of photo 1]" },
     { src: "", label: "[Date or place 2]", caption: "[Caption on the back of photo 2]" },
@@ -62,12 +81,14 @@ window.CONTENT = {
     { src: "", label: "[Date or place 9]", caption: "[Caption on the back of photo 9]" },
     { src: "", label: "[Date or place 10]", caption: "[Caption on the back of photo 10]" },
   ],
+  /* How many photos per page (pages are swiped or paged with the arrows) */
   photosPerPage: 6,
 
-  /* ---- 7. Quiz about {creator} (8 questions) ----
-     answers = every answer you will accept (case, accents and small typos
-               are forgiven). The first one is shown when revealing.
-     joke    = shown after the second wrong try.                      */
+  /* ---- SCREEN 7: Quiz about {creator} (8 questions) -------------------
+     answers = every answer you accept. Case, accents and small typos are
+               forgiven. The FIRST one is shown when the answer is revealed.
+     hint    = shown after the first wrong try
+     joke    = shown after the second wrong try, with the answer          */
   quiz: {
     intro: "How well do you know me? Type your answers. Two tries each.",
     questions: [
@@ -80,7 +101,9 @@ window.CONTENT = {
       { q: "[Question 7]", answers: ["[answer 7]"], hint: "[Hint 7]", joke: "[Joke 7]" },
       { q: "[Question 8]", answers: ["[answer 8]"], hint: "[Hint 8]", joke: "[Joke 8]" },
     ],
-    // Shown at the end; the first entry whose "min" score is reached wins.
+    /* Shown at random after a correct answer */
+    praise: ["Correct! 🎉", "Yes!! 💘", "Nailed it.", "Look at you go ✨", "Obviously 😌"],
+    /* End screen message: the first entry whose "min" score is reached wins */
     results: [
       { min: 8, text: "[Perfect score message]" },
       { min: 5, text: "[Pretty good score message]" },
@@ -88,10 +111,12 @@ window.CONTENT = {
     ],
   },
 
-  /* ---- 8. Garden: one flower per note. type: "sunflower" or "gerbera";
-     color (gerbera only): "pink" or "orange".                         */
+  /* ---- SCREEN 8: Garden ------------------------------------------------
+     One tappable flower per note (5 is ideal, up to 7).
+     type:  "sunflower" or "gerbera"
+     color: for gerberas only: "pink" or "orange"                        */
   garden: {
-    intro: "Tap a bud to make it bloom. Tap the soil to plant a new one.",
+    intro: "Tap a bud to make it bloom. Tap the soil to plant a new one. Tap the sky for a breeze.",
     flowers: [
       { type: "sunflower", note: "[Tiny note 1]" },
       { type: "gerbera", color: "pink", note: "[Tiny note 2]" },
@@ -99,12 +124,13 @@ window.CONTENT = {
       { type: "gerbera", color: "orange", note: "[Tiny note 4]" },
       { type: "gerbera", color: "pink", note: "[Tiny note 5]" },
     ],
-    // Random notes for flowers she plants herself.
+    /* Random notes for flowers she plants herself */
     plantedNotes: ["[Planted note 1]", "[Planted note 2]", "[Planted note 3]", "[Planted note 4]"],
+    /* Shown when every bud has bloomed */
     doneMessage: "[All bloomed message, e.g. You make everything grow.]",
   },
 
-  /* ---- 9. Reason jar (52 is a nice number, any amount works) ---- */
+  /* ---- SCREEN 9: Reason jar (52 is a nice number, any amount works) -- */
   jar: {
     reasons: [
       "[Reason 1]", "[Reason 2]", "[Reason 3]", "[Reason 4]", "[Reason 5]",
@@ -121,26 +147,15 @@ window.CONTENT = {
     ],
   },
 
-  /* ---- 10. Spicy corner (18+) ---- */
+  /* ---- SCREEN 10: Spicy corner (18+) ----------------------------------
+     Blank for now: she presses and holds to reveal, and sees this text.  */
   spicy: {
     warning: "18+ only. For your eyes only, {nickname}.",
-    notes: [
-      "[Flirty note 1]",
-      "[Flirty note 2]",
-      "[Flirty note 3]",
-      "[Flirty note 4]",
-    ],
-    coupons: [
-      { title: "[Coupon 1]", detail: "[Fine print 1]" },
-      { title: "[Coupon 2]", detail: "[Fine print 2]" },
-      { title: "[Coupon 3]", detail: "[Fine print 3]" },
-      { title: "[Coupon 4]", detail: "[Fine print 4]" },
-    ],
-    truths: ["[Truth 1]", "[Truth 2]", "[Truth 3]", "[Truth 4]", "[Truth 5]"],
-    dares: ["[Dare 1]", "[Dare 2]", "[Dare 3]", "[Dare 4]", "[Dare 5]"],
+    placeholder: "[Spicy corner coming soon]",
   },
 
-  /* ---- 11. The letter ---- */
+  /* ---- SCREEN 11: The letter ------------------------------------------
+     Each paragraph is typed out one after another.                      */
   letter: {
     greeting: "Dear {nickname},",
     paragraphs: [
