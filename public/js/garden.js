@@ -15,7 +15,10 @@
      back  (static)  : sky, sun, hills, trees, fence, meadow
      mid   (moving)  : background flowers, soil, HER tappable flowers
      front (moving)  : big foreground flowers, tall grass, butterflies
-   Everything sways with CSS (see styles.css, "Garden").
+   Everything sways with a small JavaScript loop (see "Wind" below). It sets
+   each stem's rotation directly, which works the same on every phone and
+   browser (CSS sway on SVG was unreliable on some iPhones and skipped
+   entirely when the phone asks for reduced motion).
    ========================================================================== */
 (function (A) {
   'use strict';
@@ -57,6 +60,21 @@
     };
   }
   const n1 = (v) => Number(v).toFixed(1);
+
+  /* ---------- Wind: makes stems, flower heads and grass sway ----------
+     Every swaying part is registered in SWAYERS with its own speed and
+     strength. One loop (startWind) rotates them all around their base,
+     about 60 times a second, while the garden screen is open.
+     ✏️ Tweak the feel here:
+       WIND.strength : overall sway size (1 = normal, 1.5 = windier)
+       WIND.gust     : how far everything leans when she taps the sky (degrees)
+       WIND.calm     : sway size used when her phone asks for reduced motion */
+  const WIND = { strength: 1, gust: 12, calm: 0.5 };
+  const SWAYERS = [];
+  /** Register a <g> to sway around its own (0,0) point. */
+  function addSwayer(el, { x = 180, amp = 3, period = 5, phase = 0, gust = 1 } = {}) {
+    SWAYERS.push({ el, x, amp, w: (Math.PI * 2) / period, phase, gust });
+  }
   /** A linear gradient going from the bottom (stops[0]) to the top. */
   function vGrad(id, stops) {
     return s('linearGradient', { id, x1: 0, y1: 1, x2: 0, y2: 0 },
@@ -215,7 +233,8 @@
     const outer = s('g', { transform: `translate(${n1(f.x)} ${n1(f.y)}) scale(${f.scale || 1})` });
     if (f.shadow) outer.append(s('ellipse', { cx: 2, cy: 1, rx: isSun ? 16 : 13, ry: 3.5, fill: '#2E1A0E', opacity: 0.28 }));
     const grow = s('g', { class: 'grow' });
-    const sway = s('g', { class: 'sway', style: `--sd:${n1(3.6 + rnd() * 2.6)}s;--sdel:${n1(-rnd() * 5)}s;--amp:${n1((f.amp || 2) + rnd())}deg` });
+    const sway = s('g', { class: 'sway' });
+    addSwayer(sway, { x: f.x, amp: (f.amp || 2.6) + rnd() * 1.4, period: 3.6 + rnd() * 2.6, phase: rnd() * 6.3 });
     const flower = s('g', { class: `flower${f.open ? ' open' : ''}${f.interactive ? ' tappable' : ''}` });
 
     // Leaves: gerberas have long leaves at the base, sunflowers along the stem
@@ -240,7 +259,8 @@
     // Head: tilted a little and slightly squashed, as if facing the sun
     const tilt = (rnd() - 0.5) * 18 + b;
     const headPos = s('g', { transform: `translate(${n1(hx)} ${n1(-hgt)}) rotate(${n1(tilt)}) scale(${isSun ? 1.08 : 1} ${isSun ? 0.94 : 0.92})` });
-    const nod = s('g', { class: 'nod', style: `--nd:${n1(4 + rnd() * 3)}s;--ndel:${n1(-rnd() * 4)}s` });
+    const nod = s('g', { class: 'nod' });   // the head also nods a little on its own
+    addSwayer(nod, { x: f.x, amp: 3.5 + rnd() * 2, period: 4 + rnd() * 3, phase: rnd() * 6.3, gust: 0.5 });
     nod.append(budHead(f.type, f.color), bloomHead(f.type, f.color, f.detail || 'high'));
     headPos.append(nod);
     flower.append(headPos);
@@ -255,7 +275,8 @@
   /** A clump of grass blades that sway together. */
   function grassClump(x, y, rnd, { n = 6, hgt = 22, spread = 12, colors = ['#4F8F38', '#6BAA4F', '#3E7A2E', '#83C062'] } = {}) {
     const g = s('g', { transform: `translate(${n1(x)} ${n1(y)})` });
-    const sw = s('g', { class: 'sway', style: `--sd:${n1(2.8 + rnd() * 2)}s;--sdel:${n1(-rnd() * 4)}s;--amp:${n1(3 + rnd() * 3)}deg` });
+    const sw = s('g', { class: 'sway' });
+    addSwayer(sw, { x, amp: 4 + rnd() * 3.5, period: 2.8 + rnd() * 2, phase: rnd() * 6.3, gust: 1.3 });
     for (let i = 0; i < n; i++) {
       const bx = (rnd() - 0.5) * spread;
       const bh = hgt * (0.55 + rnd() * 0.55);
@@ -515,8 +536,8 @@
     mid.addEventListener('click', (e) => {
       if (e.target !== mid) return;
       note.hidden = true;
-      if (reducedMotion()) return;
       A.sfx.play('whoosh');
+      gustAt = performance.now() / 1000;     // the wind loop does the leaning
       wrap.classList.remove('gust');
       void wrap.offsetWidth;
       wrap.classList.add('gust');
@@ -539,6 +560,34 @@
       }
     }
     count(false);
-    return { hide() { note.hidden = true; } };
+
+    /* ---- The wind loop ----
+       angle = gentle personal sway + a slow breeze that rolls across the
+       garden from left to right + a gust after she taps the sky. */
+    let raf = 0;
+    let gustAt = -99;
+    function startWind() {
+      if (raf) return;
+      const calm = reducedMotion() ? WIND.calm : 1;
+      const frame = (now) => {
+        raf = requestAnimationFrame(frame);
+        const t = now / 1000;
+        const breeze = 0.75 + 0.35 * Math.sin(t * 0.55);          // stronger and weaker spells
+        for (const sw of SWAYERS) {
+          const roll = Math.sin(t * 0.7 - sw.x / 90) * 1.6;        // wave travelling across
+          let a = (Math.sin(t * sw.w + sw.phase) * sw.amp * breeze + roll) * WIND.strength * calm;
+          const u = t - gustAt - sw.x / 900;                       // gust reaches the right side a bit later
+          if (u > 0 && u < 3.2) a += WIND.gust * sw.gust * calm * Math.exp(-1.25 * u) * Math.sin(u * 5.6);
+          sw.el.setAttribute('transform', `rotate(${a.toFixed(2)})`);
+        }
+      };
+      raf = requestAnimationFrame(frame);
+    }
+    function stopWind() { cancelAnimationFrame(raf); raf = 0; }
+
+    return {
+      show() { startWind(); },
+      hide() { note.hidden = true; stopWind(); },
+    };
   };
 })(window.Anniv = window.Anniv || {});

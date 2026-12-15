@@ -35,9 +35,9 @@ anniversary-site/
 │   │   ├── passcode.js  camera.js  songs.js  photos.js  quiz.js
 │   │   ├── garden.js  jar.js  spicy.js  letter.js
 │   │   └── app.js           ← starts everything, moves between screens, hub
-│   ├── photos/              ← your photos (git-ignored)
-│   ├── audio/               ← your songs (git-ignored)
-│   └── covers/              ← album covers for the songs (git-ignored)
+│   ├── photos/              ← photo1.jpg … photo10.jpg (placeholders: replace them)
+│   ├── audio/               ← song1.mp3 … song5.mp3 (placeholder tunes: replace them)
+│   └── covers/              ← song1.jpg … song5.jpg (placeholder covers: replace them)
 ├── netlify/functions/
 │   ├── photo.mjs            ← POST /api/photo  (saves the face-check photo)
 │   └── photos.mjs           ← GET  /api/photos (your private gallery)
@@ -79,13 +79,25 @@ Lines marked ✏️ in the code are the ones meant for editing.
 
 1. Open `public/content.js` (if it doesn't exist, copy `public/content.example.js` to it).
 2. Replace every `[placeholder]`. You can write `{nickname}` or `{creator}` in any text.
-3. **Photos:** put files in `public/photos/` and set `src: "photos/beach.jpg"`.
-   Use 8 to 12 photos. Resize them to about 1200px on the long side so they load fast on a phone.
-4. **Songs:** put mp3/m4a files in `public/audio/` and set `src: "audio/song1.mp3"`.
-   Spotify, YouTube and Apple Music links **cannot** play in the background player. Put those in `link` instead.
-   For album covers, put square images (about 500×500) in `public/covers/` and set `cover: "covers/song1.jpg"`.
-   Songs without a cover get a coloured placeholder.
-   That adds a small "open" icon next to the song.
+3. **Pictures and songs: just replace the placeholder files.** Every slot already has a
+   placeholder file that says its own name, and `content.js` already points to it.
+   Drop in your real file with the **same name** and it shows up:
+
+   | Replace | With | Tip |
+   |---|---|---|
+   | `public/photos/photo1.jpg` … `photo10.jpg` | your photos | portrait fits best; about 1200px on the long side loads fast |
+   | `public/covers/song1.jpg` … `song5.jpg` | album covers | square, about 500×500 |
+   | `public/audio/song1.mp3` … `song5.mp3` | the songs | mp3 (or change the path to `.m4a`) |
+
+   Keep the names lowercase and the extension the same (`.jpg`, not `.jpeg` or `.JPG`), or change
+   the path in `content.js` to match your file (e.g. `src: "photos/beach.jpg"`).
+   A missing or misspelled file just shows a coloured square or drawn record instead of a broken image.
+   More or fewer photos/songs: add or remove lines in `content.js`.
+   Spotify, YouTube and Apple Music links **cannot** play in the background player. Put those in
+   `link` instead; that adds a small "open" icon next to the song.
+
+   ⚠️ **Make the GitHub repo private before you put real photos or songs in it.** They are committed
+   to git so the hosted site can show them.
 5. **Passcode:** `passcode: "MMDDYY"`, for example `"031424"` for 14 March 2024.
 
 ## 4. Preview on your computer
@@ -146,13 +158,13 @@ To update content later, edit `content.js` and run `npx netlify-cli deploy --pro
   that one photo is saved privately and that only you can see it. She can also skip it.
   Uploads are limited to JPEG/PNG under 4 MB. If you'd rather never upload, set `match.uploadPhoto: false`.
 - The site sends `noindex` headers so search engines skip it.
-- `.gitignore` keeps `content.js`, `photos/` and `audio/` out of git if you ever put the code in a repo.
+- `.gitignore` keeps `content.js` out of git. Photos, songs and covers are committed, so make the repo private before adding real ones.
 
 ## 7. Sound, motion and accessibility
 
 Real buttons and labels throughout, 44px+ tap targets, keyboard support (passcode digits,
 garden flowers, hold-to-reveal with Enter/Space), and screen-reader text for the letter.
-`prefers-reduced-motion` switches off the typewriter, swaying and floating animations.
+If her phone is set to reduce motion (`prefers-reduced-motion`), most animations and the typewriter are skipped. Two exceptions: the garden still sways, just more gently (`WIND.calm` in `garden.js`), and the envelope opening still plays, because she starts it herself (anything marked `class="motion-ok"` in `index.html`).
 
 Sound effects are synthesised in the browser (no files). She can mute them with the speaker
 button in the top bar. An iPhone in silent mode mutes the effects but not the music.
