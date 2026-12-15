@@ -12,6 +12,7 @@
      public/audio/song1.mp3 … song5.mp3    (the songs)
      public/covers/song1.jpg … song5.jpg   (album covers, square)
      public/photos/photo1.jpg … photo10.jpg (photos, portrait fits best)
+     public/audio/spicy1.mp3 … + public/covers/spicy1.jpg … (spicy corner)
    Want a different name (e.g. beach.jpg)? Change the path below to match.
    ⚠️ Make the GitHub repo PRIVATE before you put real photos, songs or
    this file in it.
@@ -163,6 +164,17 @@ window.CONTENT = {
   spicy: {
     warning: "18+ only. For your eyes only, {nickname}.",
     placeholder: "[Spicy corner coming soon]",
+    /* Music for the spicy corner only. Opening the corner pauses our songs
+       and plays a random one of these; going back to the hub brings our
+       song back exactly where it stopped. Same fields as songs above.
+       Placeholder files are in place: replace audio/spicy1.mp3 … and
+       covers/spicy1.jpg … with the real ones (same names), or add more.
+       Leave the list empty [] for silence in the spicy corner.          */
+    songs: [
+      { title: "[Spicy song 1]", artist: "[Artist]", src: "audio/spicy1.mp3", cover: "covers/spicy1.jpg" },
+      { title: "[Spicy song 2]", artist: "[Artist]", src: "audio/spicy2.mp3", cover: "covers/spicy2.jpg" },
+      { title: "[Spicy song 3]", artist: "[Artist]", src: "audio/spicy3.mp3", cover: "covers/spicy3.jpg" },
+    ],
   },
 
   /* ---- SCREEN 11: The letter ------------------------------------------

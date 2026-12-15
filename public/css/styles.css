@@ -73,6 +73,37 @@ h1:focus-visible { outline: none; }
   body.theme-wine { background: radial-gradient(circle at 50% 0%, #5A2840, #22101A 70%); }
 }
 
+/* ---- Page background (index.html: <div class="app-bg">) ----
+   A layer that stays still while the page scrolls: a soft pink→peach
+   gradient with gentle glows, a faint scatter of tiny hearts, sparkles and
+   dots, and a whisper of paper grain. The spicy corner fades to a dark
+   wine version. ✏️ Colours: the gradients below; motif: the data: images. */
+.app-bg {
+  position: sticky; top: 0; z-index: 0; height: 100dvh; margin-bottom: -100dvh; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .15 0 0 0 0 .28 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.32'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.256'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.28800000000000003'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.22399999999999998'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.32'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.256'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.28800000000000003'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23E9A0BA' opacity='0.22399999999999998'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.32'/%3E%3C/svg%3E") 0 0 / 240px 260px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.32'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.256'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.28800000000000003'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.22399999999999998'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.32'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.256'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.28800000000000003'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23E9A0BA' opacity='0.22399999999999998'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.32'/%3E%3C/svg%3E") 130px 150px / 330px 360px,
+    radial-gradient(120% 55% at 0% 0%, rgba(255, 205, 224, .85), transparent 62%),
+    radial-gradient(85% 45% at 100% 38%, rgba(255, 222, 200, .8), transparent 66%),
+    radial-gradient(110% 50% at 15% 100%, rgba(248, 190, 214, .75), transparent 62%),
+    radial-gradient(60% 30% at 85% 92%, rgba(255, 236, 190, .6), transparent 70%),
+    linear-gradient(172deg, #FFF7F9 0%, #FFEFF4 45%, #FCE4EC 100%);
+}
+.app-bg::after {   /* the spicy corner's wine version, faded in on top */
+  content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .15 0 0 0 0 .28 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.18'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.144'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.162'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.126'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.18'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.144'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.162'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23C46A8E' opacity='0.126'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.18'/%3E%3C/svg%3E") 0 0 / 240px 260px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.18'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.144'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.162'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.126'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.18'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.144'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.162'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23C46A8E' opacity='0.126'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.18'/%3E%3C/svg%3E") 130px 150px / 330px 360px,
+    radial-gradient(110% 55% at 50% 0%, rgba(122, 42, 80, .9), transparent 65%),
+    radial-gradient(80% 45% at 100% 70%, rgba(150, 40, 90, .45), transparent 65%),
+    radial-gradient(90% 50% at 0% 100%, rgba(90, 30, 60, .7), transparent 65%),
+    linear-gradient(172deg, #3E1B2C 0%, #2E1420 55%, #23101A 100%);
+}
+body.theme-wine .app-bg::after { opacity: 1; }
+@media (min-width: 560px) { .app-bg { height: calc(100dvh - 56px); margin-bottom: calc(56px - 100dvh); } }
+
 /* ---- Screens ---- */
 .screen { display: none; padding: 20px 20px calc(32px + env(safe-area-inset-bottom)); }
 .screen.active { display: block; animation: screenIn .5s var(--ease-out) both; }
@@ -157,7 +188,8 @@ h1:focus-visible { outline: none; }
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: color-mix(in srgb, var(--bg) 30%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .topbar-right { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
@@ -345,34 +377,55 @@ h1:focus-visible { outline: none; }
    5. Songs
    ========================================================================== */
 .screen[data-screen="songs"] { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
-.tracks { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
-.tracks li { position: relative; }
-.track {
-  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 52px 14px 14px;
-  border: 0; border-radius: 18px; background: var(--card);
-  box-shadow: var(--shadow-soft), inset 0 0 0 1.5px var(--soft);
-  transition: box-shadow .2s, transform .15s;
+/* Song cards (js: songs.js). 2 per row; an odd last card sits in the middle. */
+.song-grid { list-style: none; margin: 6px 0 0; padding: 4px 2px 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 14px; }
+.song-card { grid-column: span 2; position: relative; transform: rotate(var(--tilt, 0deg)); transition: transform .35s var(--spring); }
+.song-card:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+.sc-flip { display: block; width: 100%; border: 0; padding: 0; background: none; color: inherit; text-align: left; perspective: 1000px; }
+.sc-inner { position: relative; display: block; aspect-ratio: 1; transform-style: preserve-3d; transition: transform .7s var(--ease-out); }
+.song-card.flipped .sc-inner { transform: rotateY(180deg); }
+.sc-face {
+  position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: 0 16px 30px -18px rgba(58, 26, 40, .7), 0 0 0 1px rgba(58, 26, 40, .05);
+  transition: box-shadow .3s;
 }
-.track:active { transform: scale(.98); }
-/* Album cover on each row (✏️ images: content.js → songs[].cover) */
-.track-art { position: relative; flex: none; width: 60px; height: 60px; }
-.cover { display: block; position: relative; overflow: hidden; border-radius: 12px; background: var(--soft); }
-.cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.cover-ph { display: grid; place-items: center; background: linear-gradient(135deg, var(--c1), var(--c2)); }
-.cover-ph svg { width: 78%; height: 78%; }
-.track-cover { width: 60px; height: 60px; box-shadow: 0 6px 14px -8px rgba(58, 26, 40, .6); transition: transform .3s var(--spring); }
-.cover-eq { position: absolute; inset: 0; display: none; place-items: center; border-radius: 12px; background: rgba(58, 26, 40, .45); }
-.cover-eq .eq { height: 18px; gap: 3px; }
-.cover-eq .eq i { width: 4px; background: #fff; }
-.current .track { box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
-.current .track-cover { transform: scale(1.04); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent), 0 8px 16px -8px rgba(58, 26, 40, .6); }
-.playing .cover-eq { display: grid; }
-.track-main { display: grid; gap: 1px; min-width: 0; }
-.track-title { font-weight: 700; font-size: 1.02rem; }
-.track-artist { font-size: .88rem; color: var(--muted); font-weight: 600; }
-.track-reason { margin-top: 6px; font-family: var(--display); font-style: italic; font-size: .98rem; color: var(--text); line-height: 1.4; }
-.track-link { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
-.track-link svg { width: 18px; height: 18px; }
+/* Front: the album cover fills the card (✏️ images: content.js → songs[].cover) */
+.sc-front .sc-cover { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.sc-front .cover-ph svg { width: 62%; height: 62%; }
+.sc-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(36, 12, 24, .8) 0%, rgba(36, 12, 24, .3) 36%, transparent 58%); }
+.sc-meta { position: absolute; left: 12px; right: 34px; bottom: 11px; display: grid; gap: 1px; color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); }
+.sc-title { font-weight: 700; font-size: .98rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-artist { font-size: .8rem; font-weight: 600; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-eq { position: absolute; right: 12px; bottom: 14px; display: none; }
+.sc-eq .eq i { background: #fff; }
+.song-card.playing .sc-eq { display: block; }
+/* Back: why this song */
+.sc-back {
+  transform: rotateY(180deg); display: grid; align-content: center; justify-items: center; gap: 8px;
+  padding: 16px 14px; text-align: center; overflow: auto;
+  background: repeating-linear-gradient(transparent 0 23px, #F6D3DE 23px 24px), #FFFDF6;
+}
+.sc-back-title { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.sc-reason { font-family: var(--display); font-style: italic; font-size: 1.02rem; line-height: 1.35; color: var(--text); }
+.sc-hint { font-size: .7rem; color: var(--muted); }
+/* The ▶ button (top-right) and the optional link (back, bottom-right) */
+.sc-play {
+  position: absolute; top: 8px; right: 8px; z-index: 3; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255, 255, 255, .94); color: var(--accent);
+  box-shadow: 0 6px 16px -6px rgba(58, 26, 40, .55); transition: transform .25s var(--spring), background .25s, color .25s;
+}
+.sc-play svg { width: 18px; height: 18px; }
+.sc-play:active { transform: scale(.9); }
+.song-card.playing .sc-play { background: var(--accent); color: #fff; }
+.song-card.current .sc-face { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent), 0 16px 30px -18px rgba(58, 26, 40, .7); }
+.sc-link {
+  position: absolute; bottom: 8px; right: 8px; z-index: 3; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--accent); background: #fff; box-shadow: 0 4px 12px -6px rgba(58, 26, 40, .5);
+  opacity: 0; pointer-events: none; transition: opacity .3s ease .25s;
+}
+.sc-link svg { width: 18px; height: 18px; }
+.song-card.flipped .sc-link { opacity: 1; pointer-events: auto; }
 
 .now-playing {
   position: fixed; z-index: 15; left: 50%; transform: translateX(-50%);
@@ -532,29 +585,59 @@ h1:focus-visible { outline: none; }
 .jar-btn.shake { animation: jarShake .5s ease; }
 @keyframes jarShake { 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(2deg); } }
 .jar-svg { width: 100%; height: auto; }
-/* The lid lifts and tilts when she grabs a slip */
-.jar-lid { transform-box: fill-box; transform-origin: 100% 100%; transition: transform .35s var(--spring); }
+.jar-svg { overflow: visible; }   /* the paper can rise above the drawing */
+/* Grabbing a reason (js: jar.js → grab()):
+   .unscrewing → the lid twists back and forth, creeping up
+   .lid-off    → the lid lifts off and floats to the side
+   .pulling    → a folded paper rises out of the jar                     */
+.jar-lid { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.3, 1.25, .5, 1); }
 .jar-btn:hover .jar-lid { transform: translateY(-3px); }
-.jar-btn.opening .jar-lid { transform: translate(6px, -22px) rotate(14deg); }
-/* The folded slip that flies out of the jar */
+.jar-btn.unscrewing .jar-lid { animation: unscrew .65s ease-in-out forwards; }
+@keyframes unscrew {
+  0% { transform: none; }
+  20% { transform: translateY(-1px) rotate(-5deg) scaleX(.97); }
+  40% { transform: translateY(-2px) rotate(4deg) scaleX(1.02); }
+  60% { transform: translateY(-3px) rotate(-4deg) scaleX(.97); }
+  80% { transform: translateY(-4px) rotate(3deg) scaleX(1.02); }
+  100% { transform: translateY(-5px) rotate(0); }
+}
+.jar-btn.unscrewing.lid-off .jar-lid { animation: none; transform: translate(64px, -46px) rotate(24deg); }
+.jar-btn.unscrewing { animation: jarHold .65s ease-in-out; }   /* the jar shifts a little as the lid turns */
+@keyframes jarHold { 30% { transform: rotate(1.5deg); } 70% { transform: rotate(-1deg); } }
+/* The paper rising out (an SVG group; --rise is set by jar.js) */
+.jp-inner { opacity: 0; }
+.jar-btn.pulling .jp-inner { animation: pullOut .95s cubic-bezier(.35, .1, .25, 1) forwards; }
+@keyframes pullOut {
+  0% { opacity: 0; transform: translateY(4px); }
+  12% { opacity: 1; }
+  55% { transform: translate(-3px, calc(var(--rise) * .7)) rotate(-9deg); }
+  100% { opacity: 1; transform: translate(0, var(--rise)) rotate(8deg) scale(1.35); }
+}
+/* The folded paper flying from the jar to the middle of the screen */
 .slip-flyer {
-  position: absolute; left: 50%; top: 22%; width: 40px; height: 14px; margin-left: -20px; border-radius: 2px; z-index: 2;
-  background: linear-gradient(90deg, #FFFDF7 0 50%, #EFE5D8 50% 100%); box-shadow: 0 0 0 1px #E6DCCF, 0 4px 8px -4px rgba(58, 26, 40, .4);
-  pointer-events: none; animation: fly .7s var(--ease-out) forwards;
+  position: fixed; z-index: 71; border-radius: 2px; pointer-events: none; transform-origin: 50% 50%;
+  background:
+    repeating-linear-gradient(transparent 0 22%, rgba(240, 181, 200, .55) 22% 26%) 12% 40% / 34% 50% no-repeat,   /* faint writing */
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 46%, rgba(150, 110, 80, .28) 50%, rgba(255, 255, 255, .5) 52%, rgba(0, 0, 0, 0) 58%),  /* the fold */
+    linear-gradient(90deg, #FFFDF7 0 50%, #F1E8DC 50% 100%);
+  box-shadow: 0 0 0 .5px #E6DCCF, 0 10px 18px -8px rgba(58, 26, 40, .45);
 }
-@keyframes fly {
-  0% { transform: translateY(20px) scale(.6); opacity: 0; }
-  20% { opacity: 1; }
-  100% { transform: translateY(-150px) rotate(380deg) scale(1.7); opacity: 0; }
-}
+/* The reason card, unfolded in the middle of the screen */
+.slip-overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; }
+.slip-backdrop { position: absolute; inset: 0; background: rgba(255, 236, 243, .7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fadeIn .4s ease both; }
+.slip-overlay.closing { animation: fadeOut .28s ease forwards; }
+@keyframes fadeOut { to { opacity: 0; } }
 .slip-card {
-  position: relative; width: 100%; max-width: 340px; padding: 26px 22px 24px; text-align: center;
+  position: relative; width: 100%; max-width: 340px; padding: 30px 22px 22px; text-align: center;
   background: #FFFDF6; border-radius: 6px; transform: rotate(-1.2deg);
-  box-shadow: 0 14px 30px -16px rgba(58, 26, 40, .5);
+  box-shadow: 0 24px 50px -20px rgba(58, 26, 40, .55);
   background-image: repeating-linear-gradient(transparent 0 29px, #F6D3DE 29px 30px);
-  background-position: 0 14px;
+  background-position: 0 18px;
 }
+.slip-card:focus { outline: none; }
 .slip-card::before { content: ''; position: absolute; top: -10px; left: 50%; width: 80px; height: 22px; margin-left: -40px; background: rgba(240, 86, 140, .35); transform: rotate(2deg); }
+.slip-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.slip-actions .btn { min-width: 120px; }
 .slip-num { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
 .slip-text { margin: 0; font-family: var(--display); font-style: italic; font-size: 1.3rem; line-height: 30px; }
 
@@ -615,12 +698,17 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
   background: repeating-linear-gradient(transparent 0 15px, #F6D3DE 15px 16px), #FFFDF6; background-position: 0 30px;
   transition: transform .9s var(--ease-out), opacity .5s ease;
 }
-.env-front {
-  position: absolute; inset: 0; border-radius: 12px; z-index: 2;
+.env-front {   /* the closed pocket: side folds + bottom fold, hides the letter completely */
+  position: absolute; inset: 0; border-radius: 12px; z-index: 2; overflow: hidden;
   background:
-    linear-gradient(to top right, #F06A9A 50%, transparent 50.5%) left / 50.5% 100% no-repeat,
-    linear-gradient(to top left, #F06A9A 50%, transparent 50.5%) right / 50.5% 100% no-repeat,
-    linear-gradient(to top, #EE5E92 0 0) bottom / 100% 0 no-repeat;
+    linear-gradient(to top right, #F37BA6 49.6%, #E4578A 50%, transparent 50.6%) left / 50.5% 100% no-repeat,
+    linear-gradient(to top left, #F37BA6 49.6%, #E4578A 50%, transparent 50.6%) right / 50.5% 100% no-repeat,
+    #EB6595;
+}
+.env-front::after {   /* bottom fold, overlapping the side folds */
+  content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, #F48AB0, #EF6B9C);
+  clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+  filter: drop-shadow(0 -2px 2px rgba(150, 20, 70, .25));
 }
 .env-flap {
   position: absolute; left: 0; right: 0; top: 0; height: 112px; z-index: 3;
@@ -633,6 +721,14 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
   box-shadow: 0 4px 10px -2px rgba(58, 26, 40, .5), inset 0 0 0 4px #B51658; transition: opacity .35s ease .05s, transform .4s cubic-bezier(.3, 1.4, .6, 1);
 }
 .envelope.opening .env-seal { opacity: 0; transform: translateY(-46px) rotate(-25deg) scale(1.5); }
+/* Sealing (when the screen opens): flap open + no seal → flap closes → seal stamps on */
+.envelope.unsealed .env-seal { opacity: 0; transform: scale(2.3) rotate(-18deg); transition: none; }
+.envelope.stamping .env-seal { animation: sealStamp .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes sealStamp { 0% { opacity: 0; transform: scale(2.3) rotate(-18deg); } 55% { opacity: 1; transform: scale(.88) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+.envelope.stamping { animation: envPress .5s ease-out; }
+@keyframes envPress { 50% { transform: translateY(3px) scale(.985); } }
+.env-hint { transition: opacity .4s ease; }
+.env-hint.waiting { opacity: 0; }
 .envelope.open .env-flap { transform: rotateX(180deg); z-index: -1; }   /* -1: the letter passes in front of it */
 .envelope.out .env-paper { transform: translateY(-118px); }
 .envelope { transition: transform .5s cubic-bezier(.5, 0, .75, 0), opacity .4s ease .1s; }
@@ -682,11 +778,43 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 .app { animation: appIn .7s ease both; }
 @keyframes appIn { from { opacity: 0; } }
 
-/* Fade-ins: the parts of each screen appear one after another (js: stagger()) */
-.stagger > * { animation: rise .6s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
-.screen.active { animation: fadeIn .35s ease both; }
+/* ---- Entrances: what happens each time a screen opens ----
+   1. the whole screen fades in slowly
+   2. its parts (title, text, cards…) drift up into place one after another
+      (js: stagger(), on every screen's .stack)
+   3. card grids marked data-enter="deal" (photos, songs, hub tiles) fly in
+      from below, turning, and settle into place (js: deal())
+   A few screens have their own special entrance (garden, jar, envelope).
+   ✏️ Slower or faster: change the numbers in :root below.               */
+:root {
+  --enter-screen: .9s;    /* screen fade */
+  --enter-dur: .95s;      /* each part drifting up */
+  --enter-step: 110ms;    /* pause between parts */
+  --deal-dur: 1.1s;       /* each card flying in */
+  --deal-step: 120ms;     /* pause between cards */
+}
+.screen.active { animation: fadeIn var(--enter-screen) ease both; }
 @keyframes fadeIn { from { opacity: 0; } }
+
+.stagger > * { animation: enterRise var(--enter-dur) var(--ease-out) backwards; animation-delay: calc(.1s + var(--i, 0) * var(--enter-step)); }
+@keyframes enterRise { from { opacity: 0; transform: translateY(22px); } }
+/* parts that bring their own entrance don't also drift */
+.stagger > [data-enter], .stagger > .own-entrance { animation: none; }
+
+.deal > * { animation: dealIn var(--deal-dur) var(--ease-out) backwards; animation-delay: calc(.25s + var(--i, 0) * var(--deal-step)); }
+@keyframes dealIn {
+  0% { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 90px)) rotate(var(--fr, 0deg)) scale(.88); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: rotate(var(--tilt, 0deg)); }
+}
+
+/* Special entrances */
+.stagger > .garden { animation: sceneIn 1.3s var(--ease-out) backwards; animation-delay: calc(.1s + var(--i, 0) * var(--enter-step)); }
+@keyframes sceneIn { from { opacity: 0; transform: scale(1.06) translateY(14px); filter: saturate(.6); } }
+.stagger > .jar-btn { animation: jarIn 1.1s cubic-bezier(.3, 1.3, .5, 1) backwards; animation-delay: calc(.15s + var(--i, 0) * var(--enter-step)); }
+@keyframes jarIn { 0% { opacity: 0; transform: translateY(-70px) rotate(-7deg); } 50% { opacity: 1; } }
+.stagger > .envelope-stage { animation: envIn 1.2s var(--ease-out) backwards; animation-delay: calc(.1s + var(--i, 0) * var(--enter-step)); }
+@keyframes envIn { from { opacity: 0; transform: translateY(46px) scale(.92) rotate(3deg); } }
 
 /* Re-declare one-off animations so they win over the fade-in above */
 .pop { animation: pop .45s var(--spring) both; }
@@ -697,7 +825,7 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 @keyframes bump { 40% { transform: scale(1.3); } }
 
 /* Tap ripple (js: util.js) */
-.btn, .tile, .icon-btn, .keypad button, .track, .back-btn, .letter-card { position: relative; overflow: hidden; }
+.btn, .tile, .icon-btn, .keypad button, .back-btn, .letter-card { position: relative; overflow: hidden; }
 .ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; transform: scale(0); pointer-events: none; animation: ripple .65s ease-out forwards; }
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
 
@@ -714,7 +842,8 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
   .tile:hover .tile-icon { animation: wiggleIcon .6s ease; }
   .icon-btn:not(:disabled):hover, .sfx-btn:hover, .pill-toggle:hover { transform: scale(1.08); }
   .back-btn:hover { transform: translateX(-2px); box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .track:hover { transform: translateY(-2px); box-shadow: var(--shadow), inset 0 0 0 1.5px var(--border); }
+  .song-card:hover { transform: rotate(0) translateY(-4px) scale(1.02); }
+  .sc-play:hover { transform: scale(1.1); }
   .keypad button:hover { background: var(--soft); }
   .polaroid:hover { transform: rotate(0) translateY(-4px) scale(1.02); }
   .letter-card:hover { transform: translateY(-2px); }
@@ -752,8 +881,13 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 @keyframes holdGlow { 50% { box-shadow: 0 0 0 10px rgba(255, 122, 168, .12), 0 0 40px rgba(255, 122, 168, .25), var(--shadow); } }
 
 /* Reason slip unfolds */
-.slip-card.unfold { animation: unfold .6s var(--ease-out) both; }
-@keyframes unfold { from { opacity: 0; transform: rotate(-1.2deg) translateY(-30px) scaleY(.2); } 60% { transform: rotate(-1.2deg) scaleY(1.04); } to { opacity: 1; transform: rotate(-1.2deg); } }
+.slip-card.unfold { animation: unfold .75s var(--ease-out) both; }
+@keyframes unfold {
+  0% { opacity: .6; transform: rotate(-1.2deg) scale(.42, .14); }       /* still folded (matches the flying paper) */
+  35% { opacity: 1; transform: rotate(-1.2deg) scale(.7, .5); }
+  70% { transform: rotate(-1.2deg) scale(1.03, 1.04); }
+  100% { opacity: 1; transform: rotate(-1.2deg); }
+}
 
 /* Now-playing bar glows while music plays */
 .now-playing.is-playing { box-shadow: 0 18px 40px -16px rgba(58, 26, 40, .7), 0 0 0 2px rgba(240, 86, 140, .35); }
@@ -776,14 +910,15 @@ main { position: relative; z-index: 1; }
 @keyframes ambient { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: .55; } 90% { opacity: .4; } 100% { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
 body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opacity: .5; }
 
-/* ---- Reduced motion ---- */
-/* Animations are cut short when her phone asks for less motion, EXCEPT inside
-   elements marked class="motion-ok" (the envelope opening and the letter
-   unfolding, which she starts herself with a tap). The garden's sway is
-   gentler in that case (garden.js → WIND.calm). */
+/* ---- Reduced motion ----
+   If her phone asks for less motion, the never-ending background loops stop
+   (floating hearts, drifting clouds and petals, idle floating, pulsing).
+   One-time animations (screens fading in, cards settling, flips, the letter
+   opening) still play, because they are short and happen when she taps.
+   The garden still sways, just more gently (garden.js → WIND.calm).     */
 @media (prefers-reduced-motion: reduce) {
-  :not(.motion-ok, .motion-ok *), :not(.motion-ok, .motion-ok *)::before, :not(.motion-ok, .motion-ok *)::after {
-    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
-  }
-  .envelope:not(.opening) { animation: none; }   /* no idle floating */
+  .ambient, .g-petals { display: none; }
+  .g-cloud, .envelope:not(.opening), .spicy-blank-emoji, .music-pill.playing .pill-cover,
+  .now-playing.is-playing .np-cover .cover, .cam-frame:not(.live) .corner, #pcUnlock.ready,
+  .letter-card.unlocked::after, .hold-btn:not(.holding), .garden .flower:not(.open) .bud { animation: none !important; }
 }

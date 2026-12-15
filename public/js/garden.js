@@ -451,12 +451,12 @@
 
     /** Add a flower she planted. animate = grow it now (true) or show it grown. */
     function addPlanted(p, animate) {
-      const f = Object.assign({}, p, { detail: 'mid', interactive: true, shadow: true, scale: p.scale || 0.82, open: !animate || reducedMotion() });
+      const f = Object.assign({}, p, { detail: 'mid', interactive: true, shadow: true, scale: p.scale || 0.82, open: !animate });
       const fl = makeFlower(f);
       fl.flower.setAttribute('tabindex', '0');
       fl.flower.setAttribute('role', 'button');
       fl.flower.setAttribute('aria-label', 'A flower you planted. Tap to read the note.');
-      if (animate && !reducedMotion()) {
+      if (animate) {
         fl.outer.querySelector('.grow').classList.add('sprout');
         setTimeout(() => { fl.flower.classList.add('open'); A.sfx.play('pop'); }, 750);
       }
@@ -528,7 +528,7 @@
       A.sfx.play('thud');
       const fl = addPlanted(item, true);
       sortLayer();
-      setTimeout(() => showNote(fl, fill(item.note)), reducedMotion() ? 0 : 1100);
+      setTimeout(() => showNote(fl, fill(item.note)), 1100);
     });
 
     /** Tap on the sky (empty space): a breeze blows through the garden. */

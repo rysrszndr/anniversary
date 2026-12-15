@@ -1,13 +1,23 @@
 /* ==========================================================================
-   sfx.js: sound effects (taps, chimes, pops, whooshes).
+   sfx.js: sound effects, made to feel warm and gentle rather than "gamey".
    --------------------------------------------------------------------------
    Every sound is generated in the browser (Web Audio), so there are no
    sound files to manage. To play one anywhere:   A.sfx.play('chime')
 
-   Available sounds: tap, key, chime, error, shutter, whoosh, pop, sparkle,
-   flip, paper, correct, wrong, thud, rise, reveal, open, type, fanfare
+   The palette (all quiet, with a soft room echo):
+     • bell    : music-box / celesta notes (chimes, sparkles, celebrations)
+     • kalimba : a soft thumb-piano pluck (keypad, right answers)
+     • felt    : a muffled felt-piano note (taps, gentle "nope")
+     • paper   : real-sounding paper: crinkles, slides and unfolding
+     • breath  : airy swishes (page turns, breeze)
+   Notes come from a pentatonic scale, so random notes always sound nice.
 
-   ✏️ To change the overall loudness, edit VOLUME below.
+   Sounds you can play:
+     tap, key, chime, error, shutter, whoosh, pop, sparkle, flip, paper,
+     correct, wrong, thud, rise, reveal, type, fanfare, lid (jar),
+     and for the letter: seal, open, slide, unfold
+
+   ✏️ Overall loudness: VOLUME.   Room echo: ECHO (0 = dry, 0.5 = big hall).
    ✏️ To turn sounds off by default, set soundEffects: false in content.js.
    She can also mute them with the speaker button in the top bar.
    Note: an iPhone in silent mode mutes these sounds (the music still plays).
@@ -16,11 +26,22 @@
   'use strict';
   const { C, store } = A.util;
 
-  const VOLUME = 0.32;               // 0 = silent, 1 = loudest
+  const VOLUME = 0.9;                // 0 = silent, 1 = loudest
+  const ECHO = 0.28;                 // how much soft room echo
   let ctx = null;                    // the audio engine (created on first tap)
-  let master = null;                 // master volume knob
+  let master = null;                 // everything ends here (volume + soft top end)
+  let verb = null;                   // the room echo (a convolver)
   let noiseBuf = null;               // a reusable buffer of white noise
   let enabled = store.get('sfxOn', C.soundEffects !== false);
+
+  // Warm pentatonic notes (Hz): C D E G A over two octaves, plus a few extras
+  const N = {
+    A3: 220, C4: 261.6, E4: 329.6, F4: 349.2, G4: 392, A4: 440,
+    C5: 523.3, D5: 587.3, E5: 659.3, G5: 784, A5: 880, B5: 987.8,
+    C6: 1046.5, D6: 1174.7, E6: 1318.5, G6: 1568, A6: 1760, C7: 2093,
+  };
+  const PENTA = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   /** Create the audio engine. Browsers only allow this after a tap. */
   function ensure() {
@@ -28,104 +49,278 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
+      // master volume → gentle low-pass (takes the harsh edge off) → speakers
+      const soft = ctx.createBiquadFilter();
+      soft.type = 'lowpass'; soft.frequency.value = 7500; soft.Q.value = 0.4;
       master = ctx.createGain();
       master.gain.value = VOLUME;
-      master.connect(ctx.destination);
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      master.connect(soft).connect(ctx.destination);
+      // white noise, reused by every "paper" and "breath" sound
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // room echo: a made-up "impulse response" of fading, softened noise
+      const len = Math.floor(ctx.sampleRate * 1.8);
+      const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const x = ir.getChannelData(ch);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          last = last * 0.6 + (Math.random() * 2 - 1) * 0.4;           // softened noise
+          x[i] = last * Math.pow(1 - i / len, 3.2);
+        }
+      }
+      verb = ctx.createConvolver();
+      verb.buffer = ir;
+      const wet = ctx.createGain();
+      wet.gain.value = ECHO;
+      verb.connect(wet).connect(master);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
     return ctx;
   }
 
-  /**
-   * One musical "blip".
-   * freq = pitch in Hz, dur = seconds, type = 'sine' | 'triangle' | 'square',
-   * vol = 0..1, at = delay in seconds, slide = pitch to glide to (optional).
-   */
-  function tone(freq, dur, { type = 'sine', vol = 0.5, at = 0, slide = null, attack = 0.005 } = {}) {
-    const t = ctx.currentTime + at;
-    const osc = ctx.createOscillator();
+  /** Send a voice to the speakers, plus some of it to the room echo. */
+  function out(node, echo = 1) {
+    node.connect(master);
+    if (echo > 0) {
+      const s = ctx.createGain();
+      s.gain.value = echo;
+      node.connect(s).connect(verb);
+    }
+  }
+
+  /** One sine partial with a quick attack and a smooth fade. */
+  function partial(freq, t, dur, vol, { attack = 0.004, type = 'sine', echo = 1, slide = null, filter = null } = {}) {
+    const o = ctx.createOscillator();
     const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + Math.min(dur, 0.12));
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g).connect(master);
-    osc.start(t);
-    osc.stop(t + dur + 0.05);
+    let node = o.connect(g);
+    if (filter) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = filter; f.Q.value = 0.3;
+      node = g.connect(f);
+    }
+    out(node, echo);
+    o.start(t);
+    o.stop(t + dur + 0.05);
   }
 
-  /**
-   * A puff of filtered noise (for swooshes, paper, camera shutter).
-   * from/to = filter pitch sweep in Hz, q = how "whistly" it sounds.
-   */
-  function noise(dur, { vol = 0.4, at = 0, from = 1200, to = 1200, q = 1, type = 'bandpass' } = {}) {
+  /* ---------- Instruments ---------- */
+
+  /** Music-box / celesta note: clear, sweet, rings for a while. */
+  function bell(freq, { at = 0, vol = 0.12, dur = 1.6, echo = 0.9 } = {}) {
+    const t = ctx.currentTime + at;
+    partial(freq, t, dur, vol, { echo });
+    partial(freq * 2, t, dur * 0.45, vol * 0.28, { echo });
+    partial(freq * 3.01, t, dur * 0.22, vol * 0.08, { echo });
+  }
+
+  /** Kalimba (thumb piano): a round pluck with a tiny "tine" sparkle on top. */
+  function kalimba(freq, { at = 0, vol = 0.16, dur = 0.9, echo = 0.6 } = {}) {
+    const t = ctx.currentTime + at;
+    partial(freq, t, dur, vol, { attack: 0.003, echo });
+    partial(freq * 2.76, t, 0.16, vol * 0.22, { attack: 0.002, echo });
+    partial(freq * 5.4, t, 0.06, vol * 0.08, { attack: 0.001, echo: 0 });
+  }
+
+  /** Felt piano: muffled and cosy. */
+  function felt(freq, { at = 0, vol = 0.12, dur = 0.5, echo = 0.4 } = {}) {
+    const t = ctx.currentTime + at;
+    partial(freq, t, dur, vol, { type: 'triangle', attack: 0.008, filter: 1400, echo });
+    partial(freq * 2, t, dur * 0.4, vol * 0.2, { attack: 0.008, echo });
+  }
+
+  /** A soft chord that swells in and out (a little "aaah"). */
+  function pad(freqs, { at = 0, vol = 0.035, dur = 1.8, echo = 1 } = {}) {
+    const t = ctx.currentTime + at;
+    freqs.forEach((f) => [-4, 4].forEach((cents) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f * Math.pow(2, cents / 1200);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      out(o.connect(g), echo);
+      o.start(t); o.stop(t + dur + 0.05);
+    }));
+  }
+
+  /** A short burst of filtered noise (the building block of paper and air). */
+  function grain(t, dur, vol, freq, q, type = 'bandpass', echo = 0.25) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter();
+    f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.004, dur * 0.3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    out(src.connect(f).connect(g), echo);
+    src.start(t, Math.random() * 1.5);
+    src.stop(t + dur + 0.02);
+  }
+
+  /** Paper crinkle: lots of tiny crackles of different brightness. */
+  function crinkle(dur, { at = 0, vol = 0.12, density = 60, low = 1600, high = 6500 } = {}) {
+    const t0 = ctx.currentTime + at;
+    const n = Math.max(3, Math.round(density * dur));
+    for (let i = 0; i < n; i++) {
+      // crackles bunch up in the middle, like a hand crumpling paper
+      const u = Math.random();
+      const when = t0 + dur * (0.5 + 0.5 * Math.sin((u - 0.5) * Math.PI)) ;
+      grain(when, 0.006 + Math.random() * 0.03, vol * (0.3 + Math.random() * 0.7),
+        low + Math.random() * (high - low), 1.5 + Math.random() * 4);
+    }
+  }
+
+  /** Airy swish: noise through a moving filter, fading in and out. */
+  function breath(dur, { at = 0, vol = 0.1, from = 500, to = 2000, q = 0.7, type = 'bandpass', echo = 0.5 } = {}) {
     const t = ctx.currentTime + at;
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     const f = ctx.createBiquadFilter();
-    f.type = type;
-    f.Q.value = q;
+    f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(from, t);
     f.frequency.exponentialRampToValueAtTime(to, t + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.25);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.4);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f).connect(g).connect(master);
+    out(src.connect(f).connect(g), echo);
     src.start(t, Math.random() * 0.5);
     src.stop(t + dur + 0.05);
   }
 
-  /* ---- The sound library. ✏️ Tweak pitches/lengths here if you like. ---- */
+  /* ---- The sound library. ✏️ Swap notes/instruments here if you like. ---- */
   const SOUNDS = {
-    tap: () => tone(660, 0.07, { type: 'triangle', vol: 0.25, slide: 520 }),
-    key: () => tone(520 + Math.random() * 120, 0.06, { type: 'sine', vol: 0.3 }),
-    chime: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, { type: 'triangle', vol: 0.32, at: i * 0.08 })),
-    error: () => { tone(220, 0.14, { type: 'square', vol: 0.08 }); tone(175, 0.2, { type: 'square', vol: 0.08, at: 0.12 }); },
-    shutter: () => { noise(0.05, { vol: 0.6, from: 4000, to: 2000 }); noise(0.08, { vol: 0.4, at: 0.07, from: 2500, to: 1200 }); },
-    whoosh: () => noise(0.7, { vol: 0.35, from: 300, to: 1800, q: 0.7 }),
-    pop: () => { tone(900, 0.12, { vol: 0.35, slide: 300 }); tone(1600, 0.08, { vol: 0.1, at: 0.02 }); },
-    sparkle: () => [1568, 2093, 2637].forEach((f, i) => tone(f, 0.25, { vol: 0.12, at: 0.05 + i * 0.06 })),
-    flip: () => noise(0.18, { vol: 0.3, from: 800, to: 3000, q: 0.8 }),
-    paper: () => { noise(0.12, { vol: 0.3, from: 2500, to: 4000, q: 0.6 }); noise(0.15, { vol: 0.25, at: 0.1, from: 3000, to: 1800, q: 0.6 }); },
-    correct: () => { tone(784, 0.18, { type: 'triangle', vol: 0.3 }); tone(1175, 0.35, { type: 'triangle', vol: 0.3, at: 0.1 }); },
-    wrong: () => tone(330, 0.25, { type: 'sine', vol: 0.25, slide: 220 }),
-    thud: () => { tone(140, 0.16, { vol: 0.45, slide: 70 }); noise(0.1, { vol: 0.15, from: 400, to: 200, type: 'lowpass' }); },
-    rise: () => tone(300, 0.6, { type: 'sine', vol: 0.25, slide: 900, attack: 0.05 }),
-    reveal: () => { tone(392, 0.4, { type: 'triangle', vol: 0.25 }); tone(587, 0.6, { type: 'triangle', vol: 0.25, at: 0.12 }); noise(0.5, { vol: 0.12, from: 2000, to: 6000 }); },
-    open: () => { noise(0.4, { vol: 0.3, from: 600, to: 2400, q: 0.7 }); SOUNDS.chime(); },
-    type: () => noise(0.025, { vol: 0.12, from: 3000, to: 2500, q: 2 }),
-    fanfare: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.9 : 0.22, { type: 'triangle', vol: 0.3, at: [0, 0.12, 0.24, 0.36, 0.55, 0.67][i] })),
+    // any button: a soft felt note, slightly different each time
+    tap: () => felt(pick([N.G5, N.A5, N.C6]), { vol: 0.07, dur: 0.28, echo: 0.25 }),
+    // passcode keys: kalimba notes that always sound good together
+    key: () => kalimba(pick(PENTA.slice(0, 6)), { vol: 0.13 }),
+    // something unlocked / good news: a rising music-box arpeggio
+    chime: () => [N.C5, N.E5, N.G5, N.B5, N.D6].forEach((f, i) => bell(f, { at: i * 0.085, vol: 0.09 })),
+    // gentle "not quite": two soft notes stepping down
+    error: () => { felt(N.E5, { vol: 0.1 }); felt(N.C5, { at: 0.14, vol: 0.1, dur: 0.6 }); },
+    // camera: a soft mechanical click-clack
+    shutter: () => {
+      const t = ctx.currentTime;
+      grain(t, 0.018, 0.35, 3200, 1.2, 'bandpass', 0.15);
+      felt(N.A3, { vol: 0.08, dur: 0.15, echo: 0.1 });
+      grain(t + 0.075, 0.025, 0.24, 2200, 1.2, 'bandpass', 0.2);
+    },
+    // page turn / breeze
+    whoosh: () => breath(0.75, { vol: 0.2, from: 350, to: 1600, q: 0.6 }),
+    // playful bubble
+    pop: () => { const t = ctx.currentTime; partial(N.E5, t, 0.18, 0.09, { slide: N.C6, echo: 0.35 }); },
+    // tiny twinkle
+    sparkle: () => [N.E6, N.G6, N.C7].forEach((f, i) => bell(f, { at: 0.03 + i * 0.07, vol: 0.035, dur: 0.9 })),
+    // a card or photo flipping over
+    flip: () => { breath(0.2, { vol: 0.12, from: 1200, to: 3400, q: 0.9, echo: 0.15 }); crinkle(0.08, { vol: 0.15, density: 90 }); },
+    // a slip of paper
+    paper: () => { crinkle(0.32, { vol: 0.26, density: 70 }); breath(0.3, { vol: 0.1, from: 900, to: 2200, echo: 0.2 }); },
+    // right answer: two warm plucks going up
+    correct: () => { kalimba(N.G5, { vol: 0.14 }); kalimba(N.C6, { at: 0.11, vol: 0.14, dur: 1.2 }); },
+    // wrong answer: a playful little "aww", stepping down
+    wrong: () => { felt(N.A4, { vol: 0.11 }); felt(N.F4, { at: 0.16, vol: 0.11, dur: 0.7 }); },
+    // planting a seed: a soft pat of soil
+    thud: () => {
+      const t = ctx.currentTime;
+      partial(150, t, 0.16, 0.16, { slide: 80, echo: 0.1, filter: 400 });
+      crinkle(0.12, { vol: 0.05, density: 80, low: 300, high: 1200 });
+    },
+    // something growing / rising: a quick harp run upwards
+    rise: () => PENTA.forEach((f, i) => kalimba(f, { at: i * 0.045, vol: 0.06, dur: 0.6 })),
+    // a soft "aaah" when something is revealed
+    reveal: () => { pad([N.F4, N.A4, N.C5, N.E5], { vol: 0.03, dur: 2 }); SOUNDS.sparkle(); },
+    // letter typing: a very soft pen tick
+    type: () => grain(ctx.currentTime, 0.014, 0.1, 2000 + Math.random() * 1500, 2.5, 'bandpass', 0.1),
+    // the big moments: a little music-box tune over a warm chord
+    fanfare: () => {
+      const tune = [[N.C5, 0], [N.E5, 0.16], [N.G5, 0.32], [N.C6, 0.48], [N.B5, 0.8], [N.G5, 0.96], [N.A5, 1.12], [N.E6, 1.36]];
+      tune.forEach(([f, at], i) => bell(f, { at, vol: 0.085, dur: i === tune.length - 1 ? 2.4 : 1.2 }));
+      pad([N.C4, N.E4, N.G4, N.C5], { at: 0.3, vol: 0.022, dur: 2.8 });
+    },
+
+    // jar lid unscrewing: soft little twists, then a light glassy "tink"
+    lid: () => {
+      const t = ctx.currentTime;
+      [0, 0.16, 0.32, 0.48].forEach((d, i) => {
+        grain(t + d, 0.07, 0.16, 900 + i * 120, 3, 'bandpass', 0.15);
+        grain(t + d + 0.02, 0.04, 0.08, 2600, 4, 'bandpass', 0.1);
+      });
+      bell(N.E6, { at: 0.6, vol: 0.05, dur: 0.8, echo: 0.5 });
+    },
+
+    /* ---- The letter ---- */
+    // the wax seal coming off: a soft little crack
+    seal: () => {
+      const t = ctx.currentTime;
+      grain(t, 0.02, 0.3, 1800, 1, 'bandpass', 0.2);
+      grain(t + 0.03, 0.015, 0.2, 2600, 1.5, 'bandpass', 0.2);
+      felt(N.C5, { at: 0.02, vol: 0.06, dur: 0.3 });
+    },
+    // the flap lifting: paper rustle with a soft body
+    open: () => {
+      crinkle(0.5, { vol: 0.3, density: 55, low: 1400, high: 5500 });
+      breath(0.55, { vol: 0.16, from: 400, to: 1400, q: 0.8, echo: 0.3 });
+    },
+    // the letter sliding out of the envelope: a long smooth paper slide
+    slide: () => {
+      breath(0.85, { vol: 0.2, from: 1200, to: 3200, q: 0.5, echo: 0.3 });
+      crinkle(0.8, { vol: 0.1, density: 25, low: 2500, high: 7000 });
+    },
+    // the letter unfolding, with a warm chord as it opens
+    unfold: () => {
+      crinkle(0.18, { vol: 0.24, density: 80 });
+      crinkle(0.22, { at: 0.22, vol: 0.22, density: 70 });
+      breath(0.4, { at: 0.1, vol: 0.1, from: 800, to: 2600, echo: 0.3 });
+      pad([N.C5, N.E5, N.G5], { at: 0.3, vol: 0.025, dur: 2 });
+      bell(N.G6, { at: 0.5, vol: 0.03, dur: 1.4 });
+    },
   };
 
-  /* ---- Rising tone while she presses and holds (spicy corner) ---- */
-  let holdOsc = null, holdGain = null;
+  /* ---- A warm swell while she presses and holds (spicy corner) ---- */
+  let hold = null;
   function holdStart() {
     if (!enabled || !ensure()) return;
     holdStop();
-    holdOsc = ctx.createOscillator();
-    holdGain = ctx.createGain();
-    holdOsc.type = 'sine';
-    holdOsc.frequency.setValueAtTime(220, ctx.currentTime);
-    holdOsc.frequency.linearRampToValueAtTime(660, ctx.currentTime + 1.3);
-    holdGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    holdGain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.1);
-    holdOsc.connect(holdGain).connect(master);
-    holdOsc.start();
+    const t = ctx.currentTime;
+    const g = ctx.createGain();
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.Q.value = 2;
+    f.frequency.setValueAtTime(300, t);
+    f.frequency.exponentialRampToValueAtTime(2400, t + 1.3);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.025, t + 0.4);
+    const oscs = [N.A3, N.E4, N.A4].flatMap((fr) => [-6, 6].map((c) => {
+      const o = ctx.createOscillator();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(fr * Math.pow(2, c / 1200), t);
+      o.frequency.exponentialRampToValueAtTime(fr * 1.5 * Math.pow(2, c / 1200), t + 1.3);   // rises a fifth
+      o.connect(f);
+      o.start(t);
+      return o;
+    }));
+    out(f.connect(g), 0.8);
+    hold = { g, oscs };
   }
   function holdStop() {
-    if (!holdOsc) return;
+    if (!hold) return;
     const t = ctx.currentTime;
-    holdGain.gain.cancelScheduledValues(t);
-    holdGain.gain.setValueAtTime(holdGain.gain.value, t);
-    holdGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
-    holdOsc.stop(t + 0.1);
-    holdOsc = null;
+    const gain = hold.g.gain;
+    // freeze the volume where it is right now, then fade it out smoothly
+    if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(t);
+    else { gain.cancelScheduledValues(t); gain.setValueAtTime(0.025, t); }
+    gain.setTargetAtTime(0.0001, t, 0.07);
+    hold.oscs.forEach((o) => o.stop(t + 0.3));
+    hold = null;
   }
 
   A.sfx = {
@@ -140,13 +335,15 @@
     get enabled() { return enabled; },
     /** Wake the audio engine on the first tap (needed on iPhone). */
     unlock() { if (enabled) ensure(); },
+    /** The list of sound names (handy for testing). */
+    names: Object.keys(SOUNDS),
   };
 
   /* Any button WITHOUT a data-sfx attribute gets the soft "tap" sound.
      Buttons with data-sfx="none" are silent here because their own
      screen plays a more specific sound (e.g. the keypad, the jar).      */
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('button, a.track-link');
+    const b = e.target.closest('button, a.track-link, a.sc-link');
     if (!b || b.disabled || b.hasAttribute('data-sfx')) return;
     A.sfx.play('tap');
   });

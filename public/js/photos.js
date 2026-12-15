@@ -8,7 +8,7 @@
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, h, fill, replay, stagger } = A.util;
+  const { C, $, h, fill, replay, deal } = A.util;
 
   const TILTS = [-2.5, 1.8, 2.2, -1.6, -1.2, 2.6, 1.4, -2.2, 2, -1.8, 1.1, -2.4];     // degrees
   const PLACEHOLDER_TINTS = ['#F9D9E3', '#FFE6D5', '#FFF1C7', '#E6DDF7', '#DDF0E4', '#FCD3DE'];
@@ -27,7 +27,7 @@
     /** Build one polaroid (front = photo + label, back = caption). */
     function card(p, i) {
       const placeholder = () => h('span', { class: 'pol-placeholder', style: `background:${PLACEHOLDER_TINTS[i % PLACEHOLDER_TINTS.length]}` }, `[Photo ${i + 1}]`);
-      const img = p.src ? h('img', { src: p.src, alt: '', loading: 'lazy', decoding: 'async' }) : null;
+      const img = p.src ? h('img', { src: p.src, alt: '', loading: i < per ? 'eager' : 'lazy', decoding: 'async' }) : null;
       if (img) img.onerror = () => img.replaceWith(placeholder());   // file missing or misspelled → coloured square
       const front = h('span', { class: 'pol-face pol-front' },
         img || placeholder(),
@@ -53,7 +53,7 @@
       grid.replaceChildren(...slice.map((p, k) => card(p, page * per + k)));
       grid.classList.remove('in-left', 'in-right');
       if (dir) replay(grid, dir > 0 ? 'in-right' : 'in-left');
-      else stagger(grid);
+      else if (grid.closest('.screen.active')) deal(grid);
       dots.replaceChildren(...Array.from({ length: pages }, (_, i) => h('span', { class: i === page ? 'on' : '' })));
       dots.setAttribute('aria-label', `Page ${page + 1} of ${pages}`);
       dots.setAttribute('role', 'img');
@@ -85,6 +85,6 @@
     });
 
     render(0);
-    return { show() { stagger(grid); } };
+    return {};
   };
 })(window.Anniv = window.Anniv || {});
