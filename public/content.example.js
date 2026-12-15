@@ -55,14 +55,17 @@ window.CONTENT = {
      src    = an audio file you put in public/audio/ (mp3 or m4a), e.g.
               "audio/song1.mp3", or a direct link to an audio file.
               Spotify / YouTube pages can NOT play here.
+     cover  = the album cover: put the image in public/covers/ and write
+              e.g. "covers/song1.jpg" (square images look best, ~500px).
+              Leave it "" to show a pretty placeholder instead.
      link   = optional, shown as a small "open" icon (e.g. a Spotify link).
      reason = the one line about why it reminds you of her / of you two.   */
   songs: [
-    { title: "[Song 1]", artist: "[Artist 1]", reason: "[Why this one reminds me of you]", src: "", link: "" },
-    { title: "[Song 2]", artist: "[Artist 2]", reason: "[The one from our first call]", src: "", link: "" },
-    { title: "[Song 3]", artist: "[Artist 3]", reason: "[The one we both sang badly]", src: "", link: "" },
-    { title: "[Song 4]", artist: "[Artist 4]", reason: "[The one I play when I miss you]", src: "", link: "" },
-    { title: "[Song 5]", artist: "[Artist 5]", reason: "[Our song, obviously]", src: "", link: "" },
+    { title: "[Song 1]", artist: "[Artist 1]", reason: "[Why this one reminds me of you]", src: "", cover: "", link: "" },
+    { title: "[Song 2]", artist: "[Artist 2]", reason: "[The one from our first call]", src: "", cover: "", link: "" },
+    { title: "[Song 3]", artist: "[Artist 3]", reason: "[The one we both sang badly]", src: "", cover: "", link: "" },
+    { title: "[Song 4]", artist: "[Artist 4]", reason: "[The one I play when I miss you]", src: "", cover: "", link: "" },
+    { title: "[Song 5]", artist: "[Artist 5]", reason: "[Our song, obviously]", src: "", cover: "", link: "" },
   ],
 
   /* ---- SCREEN 6: Photos (8 to 12) -------------------------------------

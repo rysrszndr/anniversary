@@ -4,6 +4,8 @@ public/photos/*
 !public/photos/.gitkeep
 public/audio/*
 !public/audio/.gitkeep
+public/covers/*
+!public/covers/.gitkeep
 
 node_modules/
 .netlify/

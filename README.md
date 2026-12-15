@@ -36,7 +36,8 @@ anniversary-site/
 │   │   ├── garden.js  jar.js  spicy.js  letter.js
 │   │   └── app.js           ← starts everything, moves between screens, hub
 │   ├── photos/              ← your photos (git-ignored)
-│   └── audio/               ← your songs (git-ignored)
+│   ├── audio/               ← your songs (git-ignored)
+│   └── covers/              ← album covers for the songs (git-ignored)
 ├── netlify/functions/
 │   ├── photo.mjs            ← POST /api/photo  (saves the face-check photo)
 │   └── photos.mjs           ← GET  /api/photos (your private gallery)
@@ -64,6 +65,8 @@ anniversary-site/
 | Sound effects on/off by default | `public/content.js` | `soundEffects` |
 | Loudness / pitch of the sound effects | `public/js/sfx.js` | `VOLUME`, `SOUNDS` |
 | Room names, icons, tile colours | `public/js/app.js` | `ROOMS` |
+| Album covers for the songs | `public/covers/` + `public/content.js` | `cover: "covers/song1.jpg"` |
+| Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
 | Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
 | Typing speed of the letter | `public/js/letter.js` | `TYPE_MS` |
 | How long to hold in the spicy corner | `public/js/spicy.js` | `HOLD_MS` |
@@ -80,6 +83,8 @@ Lines marked ✏️ in the code are the ones meant for editing.
    Use 8 to 12 photos. Resize them to about 1200px on the long side so they load fast on a phone.
 4. **Songs:** put mp3/m4a files in `public/audio/` and set `src: "audio/song1.mp3"`.
    Spotify, YouTube and Apple Music links **cannot** play in the background player. Put those in `link` instead.
+   For album covers, put square images (about 500×500) in `public/covers/` and set `cover: "covers/song1.jpg"`.
+   Songs without a cover get a coloured placeholder.
    That adds a small "open" icon next to the song.
 5. **Passcode:** `passcode: "MMDDYY"`, for example `"031424"` for 14 March 2024.
 
