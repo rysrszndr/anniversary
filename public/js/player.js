@@ -1,127 +1,150 @@
-// One <audio> element for the whole site, so music keeps playing across screens.
-import { C, fill, toast } from './util.js';
+/* ==========================================================================
+   player.js: the background music player.
+   --------------------------------------------------------------------------
+   There is ONE <audio> element for the whole site, so the music keeps
+   playing while she moves between screens. The song list comes from
+   content.js → songs. Music starts when she taps "Enter" on screen 3
+   (browsers block music that starts on its own).
 
-const tracks = (C.songs || []).map((s) => ({ ...s, reason: fill(s.reason) }));
-const audio = new Audio();
-audio.preload = 'none';
+   Other files use it like this:
+     A.player.start()       start the playlist (must happen inside a tap)
+     A.player.toggle()      play / pause
+     A.player.next() / prev()
+     A.player.playIndex(2)  play the 3rd song
+     A.player.subscribe(fn) get told whenever something changes
+   ========================================================================== */
+(function (A) {
+  'use strict';
+  const { C, fill, toast } = A.util;
 
-let index = 0;
-let started = false;
-let failStreak = 0;
-const subs = new Set();
+  const tracks = (C.songs || []).map((s) => Object.assign({}, s, { reason: fill(s.reason) }));
+  const audio = new Audio();
+  audio.preload = 'none';
 
-const playable = (t) => t && t.src && String(t.src).trim() !== '';
+  let index = 0;          // which song is selected
+  let started = false;    // has the music been started at least once?
+  let failStreak = 0;     // how many songs failed to load in a row
+  const subs = new Set(); // functions to call when the state changes
 
-function state() {
-  const t = tracks[index];
-  return {
-    index,
-    track: t,
-    playing: !audio.paused && !audio.ended,
-    progress: audio.duration ? audio.currentTime / audio.duration : 0,
-    started,
-  };
-}
-function emit() { const s = state(); subs.forEach((fn) => fn(s)); }
+  /** A song can play only if it has an audio file (src). */
+  const playable = (t) => !!(t && t.src && String(t.src).trim() !== '');
 
-function load(i) {
-  index = (i + tracks.length) % tracks.length;
-  const t = tracks[index];
-  if (!playable(t)) { audio.removeAttribute('src'); audio.load(); emit(); return false; }
-  audio.src = t.src;
-  setMediaSession(t);
-  emit();
-  return true;
-}
-
-function setMediaSession(t) {
-  if (!('mediaSession' in navigator)) return;
-  try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: 'Our songs' });
-    navigator.mediaSession.setActionHandler('previoustrack', () => player.prev());
-    navigator.mediaSession.setActionHandler('nexttrack', () => player.next());
-    navigator.mediaSession.setActionHandler('play', () => audio.play());
-    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-  } catch {}
-}
-
-function tryPlay() {
-  const p = audio.play();
-  if (p && p.catch) p.catch(() => emit());
-}
-
-function fadeIn() {
-  audio.volume = 0;
-  let v = 0;
-  const id = setInterval(() => {
-    v = Math.min(1, v + 0.05);
-    audio.volume = v;
-    if (v >= 1) clearInterval(id);
-  }, 80);
-}
-
-audio.addEventListener('play', emit);
-audio.addEventListener('pause', emit);
-audio.addEventListener('playing', () => { failStreak = 0; emit(); });
-audio.addEventListener('ended', () => player.next());
-audio.addEventListener('error', () => {
-  if (!audio.getAttribute('src')) return;
-  failStreak++;
-  if (failStreak < tracks.length) player.next();
-  else { toast('Could not load the songs.'); emit(); }
-});
-let lastTick = 0;
-audio.addEventListener('timeupdate', () => {
-  const now = performance.now();
-  if (now - lastTick > 400) { lastTick = now; emit(); }
-});
-
-export const player = {
-  tracks,
-  subscribe(fn) { subs.add(fn); fn(state()); return () => subs.delete(fn); },
-  /** Must be called inside a tap handler (browsers block autoplay). */
-  start() {
-    if (started) return;
-    started = true;
-    const first = tracks.findIndex(playable);
-    if (first === -1) { emit(); return; }
-    load(first);
-    fadeIn();
-    tryPlay();
-  },
-  playIndex(i) {
-    started = true;
-    if (i === index && audio.getAttribute('src')) { this.toggle(); return; }
-    if (!load(i)) { toast('No audio file for this song yet.'); return; }
-    audio.volume = 1;
-    tryPlay();
-  },
-  toggle() {
-    started = true;
-    if (!audio.getAttribute('src')) {
-      const i = playable(tracks[index]) ? index : tracks.findIndex(playable);
-      if (i === -1) { toast('Add audio files in content.js to hear the songs.'); return; }
-      load(i);
-    }
-    audio.paused ? tryPlay() : audio.pause();
-  },
-  next() { step(1); },
-  prev() {
-    if (audio.currentTime > 3) { audio.currentTime = 0; return; }
-    step(-1);
-  },
-};
-
-function step(dir) {
-  if (!tracks.length) return;
-  const wasPlaying = !audio.paused || started;
-  for (let n = 1; n <= tracks.length; n++) {
-    const i = (index + dir * n + tracks.length * n) % tracks.length;
-    if (playable(tracks[i])) {
-      load(i);
-      if (wasPlaying) tryPlay();
-      return;
-    }
+  /** The current state, sent to every subscriber. */
+  function state() {
+    return {
+      index,
+      track: tracks[index],
+      playing: !audio.paused && !audio.ended,
+      progress: audio.duration ? audio.currentTime / audio.duration : 0,
+      started,
+    };
   }
-  load(index + dir); // nothing playable: just move the highlight
-}
+  function emit() { const s = state(); subs.forEach((fn) => fn(s)); }
+
+  /** Select song number i and load its file. Returns false if it has none. */
+  function load(i) {
+    index = (i + tracks.length) % tracks.length;
+    const t = tracks[index];
+    if (!playable(t)) { audio.removeAttribute('src'); audio.load(); emit(); return false; }
+    audio.src = t.src;
+    setLockScreenInfo(t);
+    emit();
+    return true;
+  }
+
+  /** Song title + controls on the phone's lock screen. */
+  function setLockScreenInfo(t) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: 'Our songs' });
+      navigator.mediaSession.setActionHandler('previoustrack', () => player.prev());
+      navigator.mediaSession.setActionHandler('nexttrack', () => player.next());
+      navigator.mediaSession.setActionHandler('play', () => audio.play());
+      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    } catch (e) { /* not supported */ }
+  }
+
+  function tryPlay() {
+    const p = audio.play();
+    if (p && p.catch) p.catch(() => emit());
+  }
+
+  /** Gently raise the volume when the music first starts. */
+  function fadeIn() {
+    audio.volume = 0;
+    let v = 0;
+    const id = setInterval(() => {
+      v = Math.min(1, v + 0.05);
+      audio.volume = v;
+      if (v >= 1) clearInterval(id);
+    }, 80);
+  }
+
+  /** Move to the next (dir = 1) or previous (dir = -1) song that has a file. */
+  function step(dir) {
+    if (!tracks.length) return;
+    for (let n = 1; n <= tracks.length; n++) {
+      const i = (index + dir * n + tracks.length * n) % tracks.length;
+      if (playable(tracks[i])) {
+        load(i);
+        if (started) tryPlay();
+        return;
+      }
+    }
+    load(index + dir); // nothing playable: just move the highlight
+  }
+
+  audio.addEventListener('play', emit);
+  audio.addEventListener('pause', emit);
+  audio.addEventListener('playing', () => { failStreak = 0; emit(); });
+  audio.addEventListener('ended', () => player.next());  // playlist loops
+  audio.addEventListener('error', () => {
+    if (!audio.getAttribute('src')) return;
+    failStreak++;
+    if (failStreak < tracks.length) player.next();
+    else { toast('Could not load the songs.'); emit(); }
+  });
+  let lastTick = 0;
+  audio.addEventListener('timeupdate', () => {
+    const now = performance.now();
+    if (now - lastTick > 400) { lastTick = now; emit(); }
+  });
+
+  const player = {
+    tracks,
+    subscribe(fn) { subs.add(fn); fn(state()); return () => subs.delete(fn); },
+    /** Start the playlist. Must be called inside a tap handler. */
+    start() {
+      if (started) return;
+      started = true;
+      const first = tracks.findIndex(playable);
+      if (first === -1) { emit(); return; }
+      load(first);
+      fadeIn();
+      tryPlay();
+    },
+    /** Play song i (or pause/resume it if it is already the current one). */
+    playIndex(i) {
+      started = true;
+      if (i === index && audio.getAttribute('src')) { player.toggle(); return; }
+      if (!load(i)) { toast('No audio file for this song yet.'); return; }
+      audio.volume = 1;
+      tryPlay();
+    },
+    toggle() {
+      started = true;
+      if (!audio.getAttribute('src')) {
+        const i = playable(tracks[index]) ? index : tracks.findIndex(playable);
+        if (i === -1) { toast('Add audio files in content.js to hear the songs.'); return; }
+        load(i);
+      }
+      if (audio.paused) tryPlay(); else audio.pause();
+    },
+    next() { step(1); },
+    prev() {
+      if (audio.currentTime > 3) { audio.currentTime = 0; return; } // restart the song first
+      step(-1);
+    },
+  };
+  A.player = player;
+})(window.Anniv = window.Anniv || {});
