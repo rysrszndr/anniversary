@@ -14,7 +14,7 @@
 
    Sounds you can play:
      tap, key, chime, error, shutter, whoosh, pop, sparkle, flip, paper,
-     correct, wrong, thud, rise, reveal, type, fanfare,
+     correct, wrong, thud, rise, reveal, type, fanfare, lid (jar),
      and for the letter: seal, open, slide, unfold
 
    ✏️ Overall loudness: VOLUME.   Room echo: ECHO (0 = dry, 0.5 = big hall).
@@ -246,6 +246,16 @@
       const tune = [[N.C5, 0], [N.E5, 0.16], [N.G5, 0.32], [N.C6, 0.48], [N.B5, 0.8], [N.G5, 0.96], [N.A5, 1.12], [N.E6, 1.36]];
       tune.forEach(([f, at], i) => bell(f, { at, vol: 0.085, dur: i === tune.length - 1 ? 2.4 : 1.2 }));
       pad([N.C4, N.E4, N.G4, N.C5], { at: 0.3, vol: 0.022, dur: 2.8 });
+    },
+
+    // jar lid unscrewing: soft little twists, then a light glassy "tink"
+    lid: () => {
+      const t = ctx.currentTime;
+      [0, 0.16, 0.32, 0.48].forEach((d, i) => {
+        grain(t + d, 0.07, 0.16, 900 + i * 120, 3, 'bandpass', 0.15);
+        grain(t + d + 0.02, 0.04, 0.08, 2600, 4, 'bandpass', 0.1);
+      });
+      bell(N.E6, { at: 0.6, vol: 0.05, dur: 0.8, echo: 0.5 });
     },
 
     /* ---- The letter ---- */

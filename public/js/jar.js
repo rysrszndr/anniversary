@@ -1,19 +1,27 @@
 /* ==========================================================================
    jar.js: SCREEN 9, the reason jar.
    --------------------------------------------------------------------------
-   Tap the jar (or "Grab another") → the lid lifts, a folded slip flies out
-   and opens into a card with a reason she hasn't seen yet.
+   Tap the jar (or "Grab another"):
+     1. the lid unscrews and lifts off to the side
+     2. a folded paper rises out of the pile, up through the neck and out
+     3. it flies to the middle of the screen and unfolds into a card with a
+        reason she hasn't seen yet ("Close" or "Grab another")
+     4. the lid goes back on, and the paper level in the jar drops a little
    Counter: "14 of 52 grabbed". The jar starts almost full and the paper
    level drops as she grabs. Once all are grabbed it picks random ones.
 
    ✏️ The reasons are in content.js → jar.reasons.
+   ✏️ Animation timings: JAR_TIMES (milliseconds).
    ✏️ Look & feel you can tweak here: PAPERS (slip colours), FULL_TOP (how
       high the slips reach when full), SLIP sizes, and the lid/ribbon
       colours inside jarSvg().
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, fill, store, replay, burstAt } = A.util;
+  const { C, $, h, fill, store, replay, burstAt, wait } = A.util;
+
+  /* ✏️ How long each step of the grab takes (ms) */
+  const JAR_TIMES = { unscrew: 650, lift: 380, rise: 950, fly: 620 };
 
   /* ✏️ Paper colours: [paper, fold/edge shade] */
   const PAPERS = [
@@ -109,6 +117,17 @@
         <rect x="40" y="56" width="180" height="240" fill="url(#jarDepth)"/>
       </g>
 
+      <!-- the slip she pulls out (moved to the top of the pile on each grab) -->
+      <g id="jarPull" transform="translate(130 120)">
+        <g class="jp-inner">
+          <rect x="-19" y="-6" width="38" height="14" rx="1.6" fill="#6B3A4A" opacity=".2"/>
+          <rect x="-19" y="-7.5" width="38" height="14" rx="1.6" fill="#FFFDF7" stroke="#E6DCCF" stroke-width=".8"/>
+          <rect x="0" y="-7.5" width="19" height="14" fill="#E6DCCF" opacity=".45"/>
+          <path d="M0 -7.5V6.5" stroke="#D9CBB8" stroke-width=".8"/>
+          <path d="M-12 -1.5h8M-12 1.5h6" stroke="#F0B5C8" stroke-width=".8" stroke-linecap="round"/>
+        </g>
+      </g>
+
       <!-- the glass itself -->
       <path d="${OUTER}" fill="url(#jarGlass)" stroke="#BFD0D8" stroke-width="2.5"/>
       <path d="${INNER}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".75"/>
@@ -157,23 +176,51 @@
     const total = reasons.length;
     const grabbed = new Set(store.get('jarGrabbed', []).filter((i) => i < total)); // numbers already seen
     const btn = $('#jarBtn');
+    const overlay = $('#slipOverlay');
     const card = $('#slipCard');
     const again = $('#jarAgain');
     let busy = false;
 
     btn.innerHTML = jarSvg();
     const slips = btn.querySelector('#jarSlips');
+    const pull = btn.querySelector('#jarPull');
+    const pullInner = pull.querySelector('.jp-inner');
 
     /** Refill the paper to match how many reasons are left, and the counter. */
     function paintJar() {
       const left = total - grabbed.size;
       const fraction = left <= 0 ? 0 : Math.max(0.07, left / Math.max(1, total));
       slips.innerHTML = slipsMarkup(fraction);
+      // put the "next" slip on top of the pile, ready to be pulled out
+      const top = FLOOR - (FLOOR - FULL_TOP) * Math.max(fraction, 0.07) - 4;
+      pull.setAttribute('transform', `translate(130 ${top.toFixed(1)})`);
+      pullInner.style.setProperty('--rise', `${(18 - top).toFixed(1)}px`);   // up to just above the rim
       $('#jarCount').textContent = `${grabbed.size} of ${total} grabbed`;
     }
 
-    /** Pull out one reason. */
-    function grab() {
+    /** Show / hide the reason card in the middle of the screen. */
+    function openCard(idx, all) {
+      $('#slipNum').textContent = `Reason #${idx + 1}`;
+      $('#slipText').textContent = reasons[idx];
+      overlay.hidden = false;
+      replay(card, 'unfold');
+      card.focus({ preventScroll: true });
+      A.sfx.play('sparkle');
+      burstAt(card, { count: 12, chars: ['♥', '♡', '✦'] });
+      if (all) $('#jarCount').textContent = `All ${total} grabbed! Grabbing favourites again ♡`;
+    }
+    function closeCard(then) {
+      if (overlay.hidden) { if (then) then(); return; }
+      overlay.classList.add('closing');
+      setTimeout(() => {
+        overlay.hidden = true;
+        overlay.classList.remove('closing', 'show');
+        if (then) then(); else btn.focus({ preventScroll: true });
+      }, 280);
+    }
+
+    /** Pull out one reason (the whole animation, step by step). */
+    async function grab() {
       if (busy || !total) return;
       busy = true;
       const pool = Array.from(Array(total).keys()).filter((i) => !grabbed.has(i));
@@ -182,32 +229,56 @@
       grabbed.add(idx);
       store.set('jarGrabbed', Array.from(grabbed));
 
+      // 1. unscrew the lid
+      btn.classList.add('unscrewing');
+      A.sfx.play('lid');
+      await wait(JAR_TIMES.unscrew);
+      // 2. lift it off to the side
+      btn.classList.add('lid-off');
+      A.sfx.play('pop');
+      await wait(JAR_TIMES.lift);
+      // 3. a folded paper rises out of the jar
+      btn.classList.add('pulling');
+      A.sfx.play('slide');
+      await wait(JAR_TIMES.rise);
+      // 4. it flies to the middle of the screen…
+      const r = pullInner.getBoundingClientRect();
+      const flyer = h('span', { class: 'slip-flyer', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` });
+      document.body.append(flyer);
+      btn.classList.remove('pulling');
+      paintJar();                                      // one slip less in the jar
+      overlay.classList.add('show');                   // backdrop fades in
+      overlay.hidden = false;
+      card.style.visibility = 'hidden';
+      const dx = window.innerWidth / 2 - (r.left + r.width / 2);
+      const dy = window.innerHeight / 2 - (r.top + r.height / 2);
+      const anim = flyer.animate([
+        { transform: 'translate(0, 0) rotate(8deg) scale(1)' },
+        { transform: `translate(${dx * 0.6}px, ${dy * 0.45}px) rotate(-14deg) scale(2.4)`, offset: 0.6 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(3.4)` },
+      ], { duration: JAR_TIMES.fly, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
       A.sfx.play('paper');
-      btn.classList.add('opening');                     // lid lifts
-      replay(btn, 'shake');
-      const flyer = document.createElement('span');     // the folded slip flying out
-      flyer.className = 'slip-flyer';
-      btn.append(flyer);
-      card.hidden = true;
-      setTimeout(() => btn.classList.remove('opening'), 520);  // lid closes
-      setTimeout(() => {
-        flyer.remove();
-        paintJar();
-        $('#slipNum').textContent = `Reason #${idx + 1}`;
-        $('#slipText').textContent = reasons[idx];
-        card.hidden = false;
-        replay(card, 'unfold');
-        A.sfx.play('sparkle');
-        burstAt(card, { count: 10, chars: ['♥', '♡'] });
-        again.hidden = false;
-        if (all) $('#jarCount').textContent = `All ${total} grabbed! Grabbing favourites again ♡`;
-        busy = false;
-      }, 700);
+      await new Promise((res) => { anim.onfinish = res; setTimeout(res, JAR_TIMES.fly + 200); });
+      // …and unfolds into the card
+      flyer.remove();
+      card.style.visibility = '';
+      A.sfx.play('unfold');
+      openCard(idx, all);
+      // 5. the lid goes back on
+      btn.classList.remove('lid-off');
+      await wait(380);
+      btn.classList.remove('unscrewing');
+      busy = false;
     }
 
     btn.addEventListener('click', grab);
-    again.addEventListener('click', grab);
+    again.addEventListener('click', () => closeCard(() => setTimeout(grab, 120)));
+    $('#slipClose').addEventListener('click', () => closeCard());
+    $('#slipBackdrop').addEventListener('click', () => closeCard());
+    overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
     paintJar();
-    return {};
+    return {
+      hide() { overlay.hidden = true; overlay.classList.remove('closing', 'show'); },
+    };
   };
 })(window.Anniv = window.Anniv || {});

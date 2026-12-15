@@ -23,12 +23,12 @@
     const list = $('#tracks');
 
     /** Build one flip card. */
-    const cards = player.tracks.map((t, i) => {
+    const cards = player.mainTracks.map((t, i) => {
       const by = t.artist ? ` by ${t.artist}` : '';
 
       // FRONT: cover, soft shade, title/artist, equaliser while playing
       const front = h('span', { class: 'sc-face sc-front' },
-        player.cover(i, 'sc-cover'),
+        player.cover(i, 'sc-cover', 'main'),
         h('span', { class: 'sc-shade' }),
         h('span', { class: 'sc-meta' },
           h('span', { class: 'sc-title' }, t.title),
@@ -81,9 +81,10 @@
     // Keep the cards and the now-playing bar in sync with the music
     let shownCover = -1;
     player.subscribe((s) => {
+      if (s.mode !== 'main') return;                      // spicy playlist: leave the cards alone
       if (s.started && s.index !== shownCover) {          // swap the cover in the bar
         shownCover = s.index;
-        $('#npCover').replaceChildren(player.cover(s.index));
+        $('#npCover').replaceChildren(player.cover(s.index, '', 'main'));
       }
       cards.forEach((c, i) => {
         const isCurrent = i === s.index && s.started;

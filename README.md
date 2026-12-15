@@ -70,7 +70,10 @@ anniversary-site/
 | Album covers for the songs | `public/covers/` + `public/content.js` | `cover: "covers/song1.jpg"` |
 | Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
 | Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
-| Typing speed of the letter, envelope animation timing | `public/js/letter.js` | `TYPE_MS`, `OPEN` |
+| Typing speed of the letter, envelope sealing/opening timing | `public/js/letter.js` | `TYPE_MS`, `SEAL`, `OPEN` |
+| Jar animation timing (unscrew, lift, rise, fly) | `public/js/jar.js` | `JAR_TIMES` |
+| Spicy corner music | `public/content.js` + `public/audio/spicy1.mp3`… | `spicy.songs` |
+| Page background (gradient, tiny hearts, grain) | `public/css/styles.css` | `.app-bg` under "Page background" |
 | Garden sway strength | `public/js/garden.js` | `WIND` |
 | How long to hold in the spicy corner | `public/js/spicy.js` | `HOLD_MS` |
 | Spicy corner content (blank for now) | `public/index.html` | `<div id="spicyContent">` |

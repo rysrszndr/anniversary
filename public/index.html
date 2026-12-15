@@ -32,6 +32,7 @@
 </head>
 <body>
 <div class="app" id="app">
+  <div class="app-bg" aria-hidden="true"></div>
 
   <!-- Shared top bar (hub + rooms): back button and the music pill -->
   <header class="topbar" id="topbar" hidden>
@@ -213,11 +214,18 @@
         <p class="muted">Reasons I love you. Tap the jar to pull one out.</p>
         <p class="counter" id="jarCount" aria-live="polite">0 of 52 grabbed</p>
         <button type="button" class="jar-btn" id="jarBtn" data-sfx="none" aria-label="Pull a reason out of the jar"></button>
-        <div class="slip-card" id="slipCard" role="status" hidden>
+      </div>
+      <!-- The reason card that unfolds in the middle of the screen -->
+      <div class="slip-overlay" id="slipOverlay" hidden>
+        <div class="slip-backdrop" id="slipBackdrop"></div>
+        <div class="slip-card" id="slipCard" role="dialog" aria-modal="true" aria-labelledby="slipNum" aria-describedby="slipText" tabindex="-1">
           <span class="slip-num" id="slipNum"></span>
           <p class="slip-text" id="slipText"></p>
+          <div class="slip-actions">
+            <button type="button" class="btn btn-ghost" id="slipClose">Close</button>
+            <button type="button" class="btn btn-primary" id="jarAgain" data-sfx="none">Grab another</button>
+          </div>
         </div>
-        <button type="button" class="btn btn-primary btn-wide" id="jarAgain" data-sfx="none" hidden>Grab another</button>
       </div>
     </section>
 
@@ -256,7 +264,7 @@
             <span class="env-flap"></span>
             <span class="env-seal" aria-hidden="true">♥</span>
           </button>
-          <p class="muted small">Tap to open</p>
+          <p class="muted small env-hint waiting" id="envHint">Tap to open</p>
         </div>
         <article class="letter-sheet" id="letterSheet" hidden>
           <div class="sr-only" id="letterFull"></div>

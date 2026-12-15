@@ -176,8 +176,8 @@
   $('#pillTitle').addEventListener('click', () => go('songs'));
   let pillCover = -1;
   player.subscribe((s) => {
-    if (s.index !== pillCover) {                         // tiny round cover in the pill
-      pillCover = s.index;
+    if (`${s.mode}${s.index}` !== pillCover) {           // tiny round cover in the pill
+      pillCover = `${s.mode}${s.index}`;
       $('#pillCover').replaceChildren(player.cover(s.index));
     }
     const btn = $('#pillToggle');

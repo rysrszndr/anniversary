@@ -5,6 +5,9 @@
    Right now the inside is blank: it only shows content.js → spicy.placeholder.
 
    ✏️ Texts: content.js → spicy.warning and spicy.placeholder.
+   ✏️ Music: content.js → spicy.songs. Opening this screen pauses our songs
+      and plays a random one of these; leaving brings our song back
+      where it left off (see player.js).
    ✏️ To add real content later, put it inside <div id="spicyContent"> in
       index.html (screen 10). It appears after the press-and-hold.
    ========================================================================== */
@@ -73,8 +76,8 @@
 
     return {
       /** Every visit starts locked again. */
-      show() { cancel(); gate.hidden = false; content.hidden = true; setP(0); },
-      hide() { cancel(); },
+      show() { cancel(); gate.hidden = false; content.hidden = true; setP(0); A.player.enterSpicy(); },
+      hide() { cancel(); A.player.leaveSpicy(); },
     };
   };
 })(window.Anniv = window.Anniv || {});
