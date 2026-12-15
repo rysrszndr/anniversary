@@ -12,6 +12,7 @@
      A.player.next() / prev()
      A.player.playIndex(2)  play the 3rd song
      A.player.subscribe(fn) get told whenever something changes
+     A.player.cover(i)      the album cover for song i (image or placeholder)
    ========================================================================== */
 (function (A) {
   'use strict';
@@ -56,7 +57,8 @@
   function setLockScreenInfo(t) {
     if (!('mediaSession' in navigator)) return;
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: 'Our songs' });
+      const artwork = t.cover ? [{ src: new URL(t.cover, location.href).href, sizes: '512x512' }] : [];
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: 'Our songs', artwork });
       navigator.mediaSession.setActionHandler('previoustrack', () => player.prev());
       navigator.mediaSession.setActionHandler('nexttrack', () => player.next());
       navigator.mediaSession.setActionHandler('play', () => audio.play());
@@ -110,8 +112,40 @@
     if (now - lastTick > 400) { lastTick = now; emit(); }
   });
 
+  /* ✏️ Placeholder cover colours (used when a song has no cover image yet) */
+  const COVER_COLORS = [['#F0568C', '#C2185B'], ['#FF8A4C', '#F0568C'], ['#F6C026', '#FF8A4C'], ['#B07CE8', '#F0568C'], ['#5FB98A', '#2E8B6E'], ['#6FA8E8', '#B07CE8']];
+
+  /**
+   * The album cover for song i, as an element.
+   * Uses the song's `cover` image from content.js, or a placeholder
+   * (coloured square with a little vinyl record) if there is none.
+   */
+  function cover(i, cls = '') {
+    const t = tracks[i] || {};
+    const box = document.createElement('span');
+    box.className = `cover ${cls}`;
+    box.setAttribute('aria-hidden', 'true');
+    const [c1, c2] = COVER_COLORS[i % COVER_COLORS.length];
+    const placeholder = () => {
+      box.classList.add('cover-ph');
+      box.style.setProperty('--c1', c1);
+      box.style.setProperty('--c2', c2);
+      box.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="24" cy="20" r="13" fill="#2A1520" opacity=".9"/><circle cx="24" cy="20" r="10" fill="none" stroke="#fff" stroke-opacity=".12"/><circle cx="24" cy="20" r="7" fill="none" stroke="#fff" stroke-opacity=".12"/><circle cx="24" cy="20" r="4" fill="#fff" fill-opacity=".85"/><circle cx="24" cy="20" r="1" fill="#2A1520"/><path d="M8 27V14l8-2v11" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="27" r="2.5" fill="#fff"/><circle cx="14.5" cy="23" r="2.5" fill="#fff"/></svg>';
+    };
+    if (t.cover) {
+      const img = document.createElement('img');
+      img.src = t.cover;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.onerror = () => { img.remove(); placeholder(); }; // file missing → placeholder
+      box.append(img);
+    } else placeholder();
+    return box;
+  }
+
   const player = {
     tracks,
+    cover,
     subscribe(fn) { subs.add(fn); fn(state()); return () => subs.delete(fn); },
     /** Start the playlist. Must be called inside a tap handler. */
     start() {

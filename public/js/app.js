@@ -170,7 +170,12 @@
   $('#backBtn').addEventListener('click', () => go('hub'));
   $('#pillToggle').addEventListener('click', () => player.toggle());
   $('#pillTitle').addEventListener('click', () => go('songs'));
+  let pillCover = -1;
   player.subscribe((s) => {
+    if (s.index !== pillCover) {                         // tiny round cover in the pill
+      pillCover = s.index;
+      $('#pillCover').replaceChildren(player.cover(s.index));
+    }
     const btn = $('#pillToggle');
     btn.replaceChildren(icon(s.playing ? 'pause' : 'play'));
     btn.setAttribute('aria-label', s.playing ? 'Pause music' : 'Play music');

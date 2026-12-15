@@ -1,8 +1,12 @@
 /* ==========================================================================
    songs.js: SCREEN 5, "Our songs" track list + the now-playing bar.
    --------------------------------------------------------------------------
-   ✏️ The songs (title, artist, reason, audio file, link) are in content.js
-      → songs. The actual playing is done by player.js.
+   ✏️ The songs (title, artist, reason, audio file, cover, link) are in
+      content.js → songs. Covers go in public/covers/. The actual playing is
+      done by player.js (which also draws the covers: A.player.cover).
+   ========================================================================== */
+/*  Each row: [album cover] title / artist / reason   [open-link icon]
+    While a song plays, its cover dims and shows bouncing equaliser bars.
    ========================================================================== */
 (function (A) {
   'use strict';
@@ -19,9 +23,9 @@
         'aria-label': `Play ${t.title}${t.artist ? ' by ' + t.artist : ''}`,
         onclick: () => player.playIndex(i),
       },
-        h('span', { class: 'track-num', 'aria-hidden': 'true' },
-          h('span', { class: 'n' }, String(i + 1)),
-          h('span', { class: 'eq' }, h('i'), h('i'), h('i'))),
+        h('span', { class: 'track-art' },
+          player.cover(i, 'track-cover'),
+          h('span', { class: 'cover-eq', 'aria-hidden': 'true' }, h('span', { class: 'eq' }, h('i'), h('i'), h('i')))),
         h('span', { class: 'track-main' },
           h('span', { class: 'track-title' }, t.title),
           t.artist ? h('span', { class: 'track-artist' }, t.artist) : null,
@@ -42,7 +46,12 @@
     $('#npPlay').addEventListener('click', () => player.toggle());
 
     // Keep the list highlight and the now-playing bar in sync with the music
+    let shownCover = -1;
     player.subscribe((s) => {
+      if (s.started && s.index !== shownCover) {          // swap the cover in the bar
+        shownCover = s.index;
+        $('#npCover').replaceChildren(player.cover(s.index));
+      }
       items.forEach((li, i) => {
         li.classList.toggle('current', i === s.index && s.started);
         li.classList.toggle('playing', i === s.index && s.playing);
