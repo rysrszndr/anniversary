@@ -140,6 +140,23 @@
     stack.prepend(btn);
   });
 
+  /* ======================================================================
+     Screens that don't scroll: passcode, face check, match card and hub.
+     They stay still (no scrolling, no bounce); the rooms and the letter
+     scroll as normal. If a locked screen ever doesn't fit (a very small
+     phone, or the passcode hint showing), scrolling stays on for it so
+     nothing is cut off. ✏️ Add or remove screen names in NO_SCROLL.
+     ====================================================================== */
+  const NO_SCROLL = ['passcode', 'face', 'match', 'hub'];
+  function fitLock() {
+    const root = document.documentElement;
+    root.classList.remove('no-scroll');
+    if (!NO_SCROLL.includes(current)) return;
+    if (root.scrollHeight <= window.innerHeight + 1) root.classList.add('no-scroll');
+  }
+  window.addEventListener('resize', fitLock);
+  if (window.ResizeObserver) new ResizeObserver(fitLock).observe($('#main'));
+
   function render() {
     const wanted = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'passcode';
     const name = guard(wanted);
@@ -170,6 +187,7 @@
     stagger(el.querySelector('.stack'));
     el.querySelectorAll('[data-enter="deal"]').forEach((c) => deal(c));
     window.scrollTo(0, 0);
+    fitLock();
     const h1 = el.querySelector('h1');
     if (h1) h1.focus({ preventScroll: true });
     maybeIntro(name);

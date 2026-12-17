@@ -69,6 +69,7 @@ anniversary-site/
 | Tilt of the song cards / photos | `public/js/songs.js`, `public/js/photos.js` | `TILTS` |
 | Photos room: one big photo at a time, then all of them in a grid (add or remove photos in the list and it adapts) | `public/content.js` | `photos` |
 | Room names, icons, tile colours | `public/js/app.js` | `ROOMS` |
+| Which screens never scroll (passcode, face check, match card, hub) | `public/js/app.js` | `NO_SCROLL` |
 | Album covers for the songs | `public/covers/` + `public/content.js` | `cover: "covers/song1.jpg"` |
 | Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
 | Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
