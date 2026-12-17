@@ -35,8 +35,12 @@ window.CONTENT = {
   passcode: "010125",
   /* Shown after a wrong try when she taps the ? key */
   passcodeHint: "[Passcode hint, e.g. Think back to the very first hello. Month, day, year.]",
-  /* One of these is shown at random after a wrong code */
+  /* The pop-up after a wrong code: a title, one of the lines at random, and
+     the button to try again (after 3 wrong tries the hint shows in it too) */
+  passcodeWrongTitle: "Wrong passcode",
   passcodeWrong: ["Nope, not that one.", "Hmm. Try again?", "Close... maybe?", "That is not our day 🙈"],
+  passcodeRetry: "Guess again",
+  passcodeIncomplete: "It's 6 numbers: month, day, year. 💭",
 
   /* ---- SCREEN 2: Face check (the joke "security scan") -------------- */
   face: {

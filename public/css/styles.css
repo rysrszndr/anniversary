@@ -690,10 +690,9 @@ body.theme-wine .bg-twinkle.heart { color: #FF8DB6; }
 .fn-r { border-radius: 0 6px 6px 0; transform-origin: 0 50%; opacity: 0; }
 /* While the card is still the folded paper flying out of the jar, its
    writing and tape are hidden; they fade in as it finishes unfolding. */
-.slip-card > *, .slip-card::before { transition: opacity .4s ease; }
-.slip-card.folded > *, .slip-card.folded::before { opacity: 0; transition: none; }
+.slip-card > * { transition: opacity .4s ease; }
+.slip-card.folded > * { opacity: 0; transition: none; }
 .slip-card:focus { outline: none; }
-.slip-card::before { content: ''; position: absolute; top: -10px; left: 50%; width: 80px; height: 22px; margin-left: -40px; background: rgba(240, 86, 140, .35); transform: rotate(2deg); }
 .slip-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 .slip-actions .btn { min-width: 120px; }
 .slip-num { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
@@ -775,7 +774,8 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
   background: #FFE0EB; box-shadow: 0 10px 22px -12px rgba(194, 24, 91, .45), 0 0 0 5px rgba(255, 250, 252, .96);
   animation: introEmoji .9s cubic-bezier(.3, 1.5, .5, 1) .15s both;
 }
-.intro-card:focus { outline: none; }   /* it gets focus for screen readers; no ring needed */
+.intro-card:focus { outline: none; }
+.pc-wrong-hint { margin-top: -4px; padding: 10px 12px; border-radius: 14px; background: var(--soft); color: var(--text); font-size: .92rem; }   /* it gets focus for screen readers; no ring needed */
 .intro-title { margin: 6px 0 0; font-family: var(--display); font-style: italic; font-size: 1.55rem; color: var(--text); }
 .intro-text { margin: 0 0 8px; color: var(--muted); line-height: 1.5; }
 .intro-overlay.closing .intro-card { animation: introOut .3s ease-in forwards; }
