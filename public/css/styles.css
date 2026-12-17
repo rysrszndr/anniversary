@@ -82,8 +82,6 @@ h1:focus-visible { outline: none; }
   position: sticky; top: 0; z-index: 0; height: 100dvh; margin-bottom: -100dvh; pointer-events: none;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .15 0 0 0 0 .28 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.32'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.256'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.28800000000000003'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.22399999999999998'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.32'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.256'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.28800000000000003'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23E9A0BA' opacity='0.22399999999999998'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.32'/%3E%3C/svg%3E") 0 0 / 240px 260px,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.32'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.256'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.28800000000000003'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.22399999999999998'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.32'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.256'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.28800000000000003'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23E9A0BA' opacity='0.22399999999999998'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.32'/%3E%3C/svg%3E") 130px 150px / 330px 360px,
     radial-gradient(120% 55% at 0% 0%, rgba(255, 205, 224, .85), transparent 62%),
     radial-gradient(85% 45% at 100% 38%, rgba(255, 222, 200, .8), transparent 66%),
     radial-gradient(110% 50% at 15% 100%, rgba(248, 190, 214, .75), transparent 62%),
@@ -94,8 +92,6 @@ h1:focus-visible { outline: none; }
   content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .15 0 0 0 0 .28 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.18'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.144'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.162'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.126'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.18'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.144'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.162'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23C46A8E' opacity='0.126'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.18'/%3E%3C/svg%3E") 0 0 / 240px 260px,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.18'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.144'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.162'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.126'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.18'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.144'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.162'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23C46A8E' opacity='0.126'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.18'/%3E%3C/svg%3E") 130px 150px / 330px 360px,
     radial-gradient(110% 55% at 50% 0%, rgba(122, 42, 80, .9), transparent 65%),
     radial-gradient(80% 45% at 100% 70%, rgba(150, 40, 90, .45), transparent 65%),
     radial-gradient(90% 50% at 0% 100%, rgba(90, 30, 60, .7), transparent 65%),
@@ -103,6 +99,32 @@ h1:focus-visible { outline: none; }
 }
 body.theme-wine .app-bg::after { opacity: 1; }
 @media (min-width: 560px) { .app-bg { height: calc(100dvh - 56px); margin-bottom: calc(56px - 100dvh); } }
+/* The small hearts, sparkles and dots drift slowly upwards and breathe
+   (two layers in opposite rhythm, so the icons seem to blink softly), plus a
+   few single sparkles that twinkle on their own (js: background.js).
+   ✏️ speed: the 90s / 130s drift and the 7s / 9s breathing below.        */
+.bg-motifs { position: absolute; inset: 0; overflow: hidden; z-index: 1; transition: opacity .7s ease; }
+.bg-motifs.wine { opacity: 0; }
+body.theme-wine .bg-motifs.light { opacity: 0; }
+body.theme-wine .bg-motifs.wine { opacity: 1; }
+.bg-motif { position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 360px); will-change: transform, opacity; }
+.bg-motifs.light .a { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.32'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.256'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.28800000000000003'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.22399999999999998'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.32'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.256'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.28800000000000003'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23E9A0BA' opacity='0.22399999999999998'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.32'/%3E%3C/svg%3E") 0 0 / 240px 260px; }
+.bg-motifs.light .b { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.32'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.256'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.28800000000000003'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23F08AB0' opacity='0.22399999999999998'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.32'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.256'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.28800000000000003'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23E9A0BA' opacity='0.32'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23E9A0BA' opacity='0.256'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23E9A0BA' opacity='0.22399999999999998'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.32'/%3E%3C/svg%3E") 130px 150px / 330px 360px; }
+.bg-motifs.wine .a { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.18'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.144'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.162'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.126'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.18'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.144'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.162'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23C46A8E' opacity='0.126'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.18'/%3E%3C/svg%3E") 0 0 / 240px 260px; }
+.bg-motifs.wine .b { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='260'%3E%3Cpath transform='translate(30 36) scale(1.1)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.18'/%3E%3Cpath transform='translate(150 120) scale(0.8)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.144'/%3E%3Cpath transform='translate(96 198) scale(0.9)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.162'/%3E%3Cpath transform='translate(206 52) scale(0.7)' d='M0 3C-1.5 0-5-.5-5 2.5-5 5 0 8 0 8S5 5 5 2.5C5-.5 1.5 0 0 3Z' fill='%23FF7AA8' opacity='0.126'/%3E%3Cpath transform='translate(120 40) scale(0.9)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.18'/%3E%3Cpath transform='translate(48 150) scale(0.7)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.144'/%3E%3Cpath transform='translate(196 176) scale(1)' d='M0-5Q.6-.6 5 0Q.6 .6 0 5Q-.6 .6-5 0Q-.6-.6 0-5Z' fill='%23F6C026' opacity='0.162'/%3E%3Ccircle cx='80' cy='92' r='1.6' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='176' cy='88' r='1.2' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='20' cy='210' r='1.4' fill='%23C46A8E' opacity='0.18'/%3E%3Ccircle cx='136' cy='160' r='1' fill='%23C46A8E' opacity='0.144'/%3E%3Ccircle cx='220' cy='230' r='1.2' fill='%23C46A8E' opacity='0.126'/%3E%3Ccircle cx='60' cy='250' r='1' fill='%23F6C026' opacity='0.18'/%3E%3C/svg%3E") 130px 150px / 330px 360px; }
+.bg-motif.a { animation: bgDriftA 90s linear infinite, bgBreathe 7s ease-in-out infinite; }
+.bg-motif.b { animation: bgDriftB 130s linear infinite, bgBreathe 9s ease-in-out -4.5s infinite; }
+@keyframes bgDriftA { to { transform: translate3d(0, -260px, 0); } }   /* one tile height = seamless */
+@keyframes bgDriftB { to { transform: translate3d(0, -360px, 0); } }
+@keyframes bgBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.bg-twinkle { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; opacity: 0; color: #F2B33D;
+  animation: bgTwinkle var(--dur, 6s) ease-in-out var(--delay, 0s) infinite; }
+.bg-twinkle.heart { color: #F07FA8; }
+body.theme-wine .bg-twinkle { color: #F7C9A0; }
+body.theme-wine .bg-twinkle.heart { color: #FF8DB6; }
+.bg-twinkle svg { width: 100%; height: 100%; display: block; }
+@keyframes bgTwinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 45% { opacity: .75; transform: scale(1) rotate(20deg); } 60% { opacity: .6; } }
+
 
 /* ---- Screens ---- */
 .screen { display: none; padding: 20px 20px calc(32px + env(safe-area-inset-bottom)); }
@@ -627,12 +649,12 @@ body.theme-wine .app-bg::after { opacity: 1; }
 @keyframes jarHold { 35% { transform: rotate(1deg); } 75% { transform: rotate(-.6deg); } }
 /* The paper rising out (an SVG group; --rise is set by jar.js). It ends
    straight (rotate 0) so the reason card can take its place exactly. */
-.jp-inner { opacity: 0; }
+.jp-inner { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }   /* turn and grow around its own middle */
 .jar-btn.pulling .jp-inner { animation: pullOut .9s cubic-bezier(.45, .05, .25, 1) forwards; }
 @keyframes pullOut {
-  0%   { opacity: 0; transform: translateY(6px) rotate(-4deg); }
-  12%  { opacity: 1; }
-  55%  { transform: translate(-4px, calc(var(--rise) * .6)) rotate(-7deg); }
+  0%   { opacity: 0; transform: translateY(6px) rotate(-3deg) scale(1); }
+  10%  { opacity: 1; }
+  55%  { transform: translate(-3px, calc(var(--rise) * .62)) rotate(-5deg) scale(1.12); }
   100% { opacity: 1; transform: translate(0, var(--rise)) rotate(0deg) scale(1.3); }
 }
 /* The reason card, unfolded in the middle of the screen */
@@ -641,18 +663,29 @@ body.theme-wine .app-bg::after { opacity: 1; }
 .slip-overlay.closing { animation: fadeOut .28s ease forwards; }
 @keyframes fadeOut { to { opacity: 0; } }
 .slip-card {
-  position: relative; width: 100%; max-width: 340px; padding: 30px 22px 22px; text-align: center;
-  background: #FFFDF6; border-radius: 6px; transform: rotate(-1.2deg);
+  position: relative; width: 100%; max-width: 340px; min-height: 250px; padding: 30px 22px 22px; text-align: center;
+  display: flex; flex-direction: column; justify-content: center;
+  background: #FFFDF6; border-radius: 6px;
   box-shadow: 0 24px 50px -20px rgba(58, 26, 40, .55);
   background-image:
-    /* fold creases: once down the middle, and into quarters top to bottom */
-    linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(150, 110, 90, .10) calc(50% - .5px), rgba(255, 255, 255, .8) calc(50% + .5px), transparent calc(50% + 1.5px)),
-    linear-gradient(transparent calc(25% - 1.5px), rgba(150, 110, 90, .09) calc(25% - .5px), rgba(255, 255, 255, .8) calc(25% + .5px), transparent calc(25% + 1.5px),
-                    transparent calc(50% - 1.5px), rgba(150, 110, 90, .10) calc(50% - .5px), rgba(255, 255, 255, .8) calc(50% + .5px), transparent calc(50% + 1.5px),
-                    transparent calc(75% - 1.5px), rgba(150, 110, 90, .09) calc(75% - .5px), rgba(255, 255, 255, .8) calc(75% + .5px), transparent calc(75% + 1.5px)),
+    /* fold creases where it was folded in quarters: down the middle and across */
+    linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(150, 110, 90, .12) calc(50% - .5px), rgba(255, 255, 255, .8) calc(50% + .5px), transparent calc(50% + 1.5px)),
+    linear-gradient(transparent calc(50% - 1.5px), rgba(150, 110, 90, .12) calc(50% - .5px), rgba(255, 255, 255, .8) calc(50% + .5px), transparent calc(50% + 1.5px)),
     repeating-linear-gradient(transparent 0 29px, #F6D3DE 29px 30px);
   background-position: 0 0, 0 0, 0 18px;
 }
+/* The folded note opening (js: jar.js → unfoldFrom): three pieces of the
+   same paper as the card, lined up exactly where the card will be. */
+.fold-note { position: fixed; z-index: 72; pointer-events: none; transform-origin: 0 0; will-change: transform;
+  filter: drop-shadow(0 12px 16px rgba(58, 26, 40, .22)); }
+.fn-piece { position: absolute; display: block; background-color: #FFFDF6; backface-visibility: visible;
+  background-image: repeating-linear-gradient(transparent 0 29px, #F6D3DE 29px 30px);
+  box-shadow: inset 0 0 0 .5px rgba(200, 170, 150, .5); will-change: transform; }
+.fn-tl { border-radius: 6px 0 0 0; }
+.fn-seal { position: absolute; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #F57AA4, #D93C74 70%); color: #fff; font-size: 12px; line-height: 1; box-shadow: 0 2px 5px rgba(122, 26, 66, .35); }
+.fn-bl { border-radius: 0 0 0 6px; transform-origin: 50% 0; transform: perspective(900px) rotateX(-180deg); }
+.fn-r { border-radius: 0 6px 6px 0; transform-origin: 0 50%; opacity: 0; }
 /* While the card is still the folded paper flying out of the jar, its
    writing and tape are hidden; they fade in as it finishes unfolding. */
 .slip-card > *, .slip-card::before { transition: opacity .4s ease; }
@@ -723,6 +756,41 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
   opacity: 0; transform: translateY(4px); transition: opacity .5s ease .3s, transform .5s ease .3s; }
 .scratch-card.revealed .scratch-caption { opacity: 1; transform: none; }
 .scratch-card.revealed { transform: rotate(0) scale(1.02); }
+/* ---- Room pop-up: what's inside (js: app.js → intro) ---- */
+.intro-overlay { position: fixed; inset: 0; z-index: 75; display: grid; place-items: center; padding: 28px; }
+.intro-backdrop { position: absolute; inset: 0; background: rgba(255, 232, 241, .62); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); animation: fadeIn .45s ease both; }
+.intro-card {
+  position: relative; width: 100%; max-width: 320px; display: grid; justify-items: center; gap: 8px; text-align: center;
+  padding: 26px 22px 22px; border-radius: 26px; background: rgba(255, 250, 252, .96); color: var(--text);
+  box-shadow: 0 30px 60px -24px rgba(122, 26, 66, .45), 0 0 0 1px rgba(194, 24, 91, .08);
+  animation: introIn .6s cubic-bezier(.3, 1.3, .5, 1) both;
+}
+.intro-card::before {   /* a soft pink glow behind the emoji */
+  content: ''; position: absolute; top: -34px; left: 50%; width: 92px; height: 92px; margin-left: -46px; border-radius: 50%;
+  background: radial-gradient(circle, #FFE0EB 0 58%, rgba(255, 224, 235, 0) 60%); box-shadow: 0 10px 22px -12px rgba(194, 24, 91, .45);
+}
+.intro-emoji { position: relative; margin-top: -54px; font-size: 2.7rem; line-height: 1; animation: introEmoji .9s cubic-bezier(.3, 1.5, .5, 1) .15s both; }
+.intro-title { margin: 6px 0 0; font-family: var(--display); font-style: italic; font-size: 1.55rem; color: var(--text); }
+.intro-text { margin: 0 0 8px; color: var(--muted); line-height: 1.5; }
+.intro-overlay.closing .intro-card { animation: introOut .3s ease-in forwards; }
+.intro-overlay.closing .intro-backdrop { animation: fadeOut .3s ease forwards; }
+@keyframes introIn { from { opacity: 0; transform: translateY(26px) scale(.9); } }
+@keyframes introOut { to { opacity: 0; transform: translateY(14px) scale(.95); } }
+@keyframes introEmoji { from { opacity: 0; transform: scale(.3) rotate(-20deg); } }
+body.theme-wine .intro-backdrop { background: rgba(26, 8, 16, .66); }
+body.theme-wine .intro-card { background: rgba(62, 27, 44, .97); color: #FCE4EC; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 158, 192, .18); }
+body.theme-wine .intro-card::before { background: radial-gradient(circle, #5A2740 0 58%, rgba(90, 39, 64, 0) 60%); }
+body.theme-wine .intro-title { color: #FCE4EC; }
+body.theme-wine .intro-text { color: #E7B7C8; }
+/* the ⓘ button next to a room's name, to see the pop-up again */
+.room .stack { position: relative; }
+.intro-btn { position: absolute; top: 2px; right: -6px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none;
+  display: grid; place-items: center; color: var(--accent); opacity: .7; transition: opacity .2s, transform .2s var(--spring); }
+.intro-btn:hover, .intro-btn:focus-visible { opacity: 1; transform: scale(1.08); }
+.intro-btn span { width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center;
+  font: italic 700 .85rem/1 var(--display); }
+body.theme-wine .intro-btn { color: #FF9EC0; }
+
 /* "Only when you're alone" pop-up */
 .alone-overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; }
 .alone-backdrop { position: absolute; inset: 0; background: rgba(26, 8, 16, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fadeIn .4s ease both; }
@@ -961,6 +1029,8 @@ body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opaci
    The garden still sways, just more gently (garden.js → WIND.calm).     */
 @media (prefers-reduced-motion: reduce) {
   .ambient, .g-petals { display: none; }
+  .bg-motif, .bg-twinkle { animation: none !important; }
+  .bg-twinkle { display: none; }
   .g-cloud, .envelope:not(.opening), .music-pill.playing .pill-cover,
   .now-playing.is-playing .np-cover .cover, .cam-frame:not(.live) .corner, #pcUnlock.ready,
   .letter-card.unlocked::after, .hold-btn:not(.holding), .garden .flower:not(.open) .bud { animation: none !important; }

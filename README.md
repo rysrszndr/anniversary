@@ -30,11 +30,12 @@ anniversary-site/
 │   ├── css/styles.css
 │   ├── js/                  ← every file starts with a comment saying what it does
 │   │   ├── util.js          ← shared helpers, icons, fade-ins, bursts, tap ripple
+│   │   ├── background.js    ← the background's twinkling sparkles
 │   │   ├── sfx.js           ← sound effects (generated in the browser, no files)
 │   │   ├── player.js        ← one music player shared by every screen
 │   │   ├── passcode.js  camera.js  songs.js  photos.js  quiz.js
 │   │   ├── garden.js  jar.js  spicy.js  letter.js
-│   │   └── app.js           ← starts everything, moves between screens, hub
+│   │   └── app.js           ← starts everything, moves between screens, hub, room pop-ups
 │   ├── photos/              ← photo1.jpg … photo10.jpg (placeholders: replace them)
 │   ├── audio/               ← song1.mp3 … song5.mp3 (placeholder tunes: replace them)
 │   └── covers/              ← song1.jpg … song5.jpg (placeholder covers: replace them)
@@ -72,9 +73,11 @@ anniversary-site/
 | Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
 | Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
 | Typing speed of the letter, envelope opening timing | `public/js/letter.js` | `TYPE_MS`, `OPEN` |
-| Jar animation timing (lid off, paper rising, unfolding, lid back on) | `public/js/jar.js` | `JAR_TIMES` |
+| Jar animation timing (lid off, the folded note rising, floating out and opening, lid back on) | `public/js/jar.js` | `JAR_TIMES` |
 | Spicy corner music | `public/content.js` + `public/audio/spicy1.mp3`… | `spicy.songs` |
 | Page background (gradient, tiny hearts, grain) | `public/css/styles.css` | `.app-bg` under "Page background" |
+| How the background's small icons drift and blink | `public/css/styles.css`, `public/js/background.js` | the `90s`/`130s` drift and `7s`/`9s` breathing in `.bg-motif`; `COUNT`, `DURATION` |
+| The pop-up that says what's in each room (first visit, or every visit) | `public/content.js` | `intros` (`everyVisit`, `button`, one entry per room) |
 | Garden sway strength | `public/js/garden.js` | `WIND` |
 | How long to hold in the spicy corner | `public/js/spicy.js` | `HOLD_MS` |
 | Spicy scratch-to-reveal photos (one at a time, then all together), captions, buttons, the "are you alone?" pop-up | `public/content.js` + `public/photos/spicy-photo1.jpg`, `spicy-photo2.jpg` | `spicy.photos`, `spicy.alone`, `spicy.scratchHint`, `scratchNext`, `scratchAll`, `scratchDone` |
@@ -173,7 +176,7 @@ To update content later, edit `content.js` and run `npx netlify-cli deploy --pro
 
 Real buttons and labels throughout, 44px+ tap targets, keyboard support (passcode digits,
 garden flowers, hold-to-reveal with Enter/Space), and screen-reader text for the letter.
-If her phone is set to reduce motion (`prefers-reduced-motion`), the never-ending background loops stop (floating hearts, clouds, petals, pulsing). One-time animations (screens fading in, cards settling, flips, the letter opening) still play, and the garden still sways, just more gently (`WIND.calm` in `garden.js`).
+If her phone is set to reduce motion (`prefers-reduced-motion`), the never-ending background loops stop (drifting and twinkling icons, floating hearts, clouds, petals, pulsing). One-time animations (screens fading in, cards settling, flips, the letter opening) still play, and the garden still sways, just more gently (`WIND.calm` in `garden.js`).
 
 Sound effects are synthesised in the browser (no files): soft music-box bells, a kalimba,
 a felt piano, soft paper swoops (cards flipping, the letter sliding out and unfolding, scratching) and airy

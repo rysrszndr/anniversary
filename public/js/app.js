@@ -77,6 +77,69 @@
   }
 
   /** Show the screen named in the address bar. */
+  /* ======================================================================
+     Room pop-ups: "what's in this room" (✏️ text: content.js → intros)
+     Shown the first time she opens each room (or every time, if
+     intros.everyVisit is true). The ⓘ next to the room's name shows it again.
+     ====================================================================== */
+  const INTROS = C.intros || {};
+  const introBox = $('#introOverlay');
+  let introFor = null, introTimer = null;
+
+  function showIntro(name) {
+    const it = INTROS[name];
+    if (!it) return;
+    introFor = name;
+    $('#introEmoji').textContent = it.emoji || '♡';
+    $('#introTitle').textContent = fill(it.title || '');
+    $('#introText').textContent = fill(it.text || '');
+    $('#introOk').textContent = fill(INTROS.button || "Let's go ♡");
+    introBox.classList.remove('closing');
+    introBox.hidden = false;
+    A.sfx.play('pop');
+    setTimeout(() => A.sfx.play('sparkle'), 180);
+    $('#introCard').focus({ preventScroll: true });
+    store.set(`intro.${name}`, true);
+  }
+  function closeIntro(instant) {
+    clearTimeout(introTimer);
+    if (introBox.hidden) return;
+    const back = introFor;
+    introFor = null;
+    if (instant) { introBox.hidden = true; return; }
+    introBox.classList.add('closing');
+    A.sfx.play('tap');
+    setTimeout(() => {
+      introBox.hidden = true;
+      introBox.classList.remove('closing');
+      const h1 = screens[back] && screens[back].querySelector('h1');
+      if (h1 && current === back) h1.focus({ preventScroll: true });
+    }, 300);
+  }
+  /** Called on every screen change: pop up after the room has faded in. */
+  function maybeIntro(name) {
+    closeIntro(true);
+    if (!INTROS[name] || (!INTROS.everyVisit && store.get(`intro.${name}`, false))) return;
+    introTimer = setTimeout(() => { if (current === name) showIntro(name); }, 650);
+  }
+  $('#introOk').addEventListener('click', () => closeIntro());
+  $('#introBackdrop').addEventListener('click', () => closeIntro());
+  introBox.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeIntro(); });
+  // the ⓘ button next to each room's name
+  Object.keys(screens).forEach((name) => {
+    const el = screens[name];
+    if (!INTROS[name] || !el.classList.contains('room')) return;
+    const stack = el.querySelector('.stack');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'intro-btn';
+    btn.dataset.sfx = 'none';
+    btn.setAttribute('aria-label', 'What is this room?');
+    btn.innerHTML = '<span aria-hidden="true">i</span>';
+    btn.addEventListener('click', () => showIntro(name));
+    stack.prepend(btn);
+  });
+
   function render() {
     const wanted = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'passcode';
     const name = guard(wanted);
@@ -109,6 +172,7 @@
     window.scrollTo(0, 0);
     const h1 = el.querySelector('h1');
     if (h1) h1.focus({ preventScroll: true });
+    maybeIntro(name);
   }
   window.addEventListener('hashchange', render);
 
