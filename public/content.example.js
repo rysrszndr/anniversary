@@ -175,6 +175,9 @@ window.CONTENT = {
        photos/spicy-photo2.jpg with the real ones (same names), or add more.
        caption = shown under the photo once it is uncovered (optional).     */
     scratchHint: "Rub each photo to uncover it.",
+    scratchNext: "Next one →",                  // button after each photo
+    scratchAll: "See them together ♡",          // button after the last photo
+    scratchDone: "All yours. 🥵",                // line above the final grid
     photos: [
       { src: "photos/spicy-photo1.jpg", caption: "[Caption for spicy photo 1]" },
       { src: "photos/spicy-photo2.jpg", caption: "[Caption for spicy photo 2]" },

@@ -3,12 +3,15 @@
    --------------------------------------------------------------------------
    1. She presses and HOLDS the 🥵 button for HOLD_MS.
    2. A pop-up asks her to only go on when she's alone.
-   3. Photos appear under a shiny "scratch me" cover. She rubs it off with
-      her finger (or mouse) to uncover each photo. Once most of it is gone,
-      the rest of the cover melts away and the caption shows.
+   3. One big photo at a time appears under a shiny "scratch me" cover. She
+      rubs it off with her finger (or mouse). Once most of it is gone, the
+      rest melts away, the caption shows and a "Next one" button appears.
+   4. After the last photo, "See them together" deals all of them into a
+      grid.
    Every visit starts locked and covered again.
 
-   ✏️ Texts and photos: content.js → spicy (warning, alone, scratchHint, photos).
+   ✏️ Texts and photos: content.js → spicy (warning, alone, scratchHint,
+      scratchNext, scratchAll, scratchDone, photos).
    ✏️ Music: content.js → spicy.songs. Opening this screen pauses our songs
       and plays a random one of these; leaving brings our song back
       where it left off (see player.js).
@@ -17,10 +20,10 @@
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, h, fill, vibrate, replay, burstAt } = A.util;
+  const { C, $, h, fill, vibrate, replay, burstAt, deal } = A.util;
 
   const HOLD_MS = 1300;   // how long she has to hold, in milliseconds
-  const BRUSH = 20;       // ✏️ scratch brush radius (CSS pixels) — about a fingertip
+  const BRUSH = 24;       // ✏️ scratch brush radius (CSS pixels) — about a fingertip
   const DONE_AT = 0.6;    // ✏️ 0.6 = uncover 60% and the rest melts away
 
   A.initSpicy = function () {
@@ -107,8 +110,61 @@
     /* ---- Scratch-to-reveal cards ---- */
     const photos = sp.photos || [];
 
+    const nextBtn = $('#scratchNext');
+    const count = $('#scratchCount');
+    let cards = [], cur = 0;
+
+    /** Start the sequence: one big photo at a time. */
     function buildCards() {
-      grid.replaceChildren(...photos.map((p, i) => scratchCard(p, i)));
+      cards = photos.map((p, i) => scratchCard(p, i));
+      grid.className = 'scratch-grid one';
+      grid.replaceChildren(...cards);
+      $('#spicyHintRow').hidden = false;
+      showCard(0, false);
+    }
+
+    /** Show photo number i on its own (and paint its cover now it has a size). */
+    function showCard(i, slide) {
+      cur = i;
+      nextBtn.hidden = true;
+      cards.forEach((c, k) => c.classList.toggle('current', k === i));
+      const card = cards[i];
+      if (slide) {
+        replay(card, 'slide-in');
+        card.addEventListener('animationend', () => card.classList.remove('slide-in'), { once: true });
+      }
+      count.textContent = cards.length > 1 ? `${i + 1} of ${cards.length}` : '';
+      requestAnimationFrame(() => paintCover(card.querySelector('canvas'), i));
+    }
+
+    /** A photo is uncovered: offer the next one, or the grid at the end. */
+    function onRevealed(card) {
+      if (!grid.classList.contains('one') || card !== cards[cur]) return;
+      const last = cur === cards.length - 1;
+      nextBtn.textContent = fill(last ? (sp.scratchAll || 'See them together ♡') : (sp.scratchNext || 'Next one →'));
+      setTimeout(() => { nextBtn.hidden = false; }, 650);   // fades up (CSS)
+    }
+
+    nextBtn.addEventListener('click', () => {
+      nextBtn.hidden = true;
+      const card = cards[cur];
+      card.classList.add('slide-out');
+      A.sfx.play(cur === cards.length - 1 ? 'reveal' : 'flip');
+      setTimeout(() => {
+        card.classList.remove('slide-out');
+        if (cur < cards.length - 1) showCard(cur + 1, true);
+        else showAll();
+      }, 380);
+    });
+
+    /** The end: every photo together, dealt into a grid. */
+    function showAll() {
+      grid.classList.remove('one');
+      cards.forEach((c) => c.classList.remove('current'));
+      $('#spicyHintRow').hidden = true;
+      count.textContent = fill(sp.scratchDone || 'All yours. 🥵');
+      deal(grid);
+      setTimeout(() => burstAt(grid, { count: 16, chars: ['♥', '✦', '♡'], colors: ['#FF7AA8', '#FFC392', '#F6C026'] }), 500);
     }
 
     /** One photo under a scratchable cover. */
@@ -122,8 +178,6 @@
       const frame = h('div', { class: 'scratch-frame' }, img, canvas);
       const card = h('figure', { class: 'scratch-card', style: `--tilt:${i % 2 ? 1.6 : -1.8}deg` }, frame, cap);
       img.onerror = () => frame.classList.add('missing');   // file missing → plain wine square
-      // draw the cover once the card has its size on screen
-      requestAnimationFrame(() => paintCover(canvas, i));
       wireScratch(canvas, card);
       return card;
     }
@@ -206,6 +260,7 @@
         done = true;
         canvas.classList.add('gone');
         card.classList.add('revealed');
+        onRevealed(card);
         A.sfx.play('sparkle');
         vibrate(25);
         burstAt(canvas, { count: 14, chars: ['♥', '✦', '♡'], colors: ['#FF7AA8', '#FFC392', '#F6C026'] });
@@ -228,7 +283,7 @@
       /** Every visit starts locked again. */
       show() {
         cancel(); gate.hidden = false; content.hidden = true; overlay.hidden = true; setP(0);
-        grid.replaceChildren();
+        grid.replaceChildren(); cards = []; nextBtn.hidden = true; count.textContent = '';
         A.player.enterSpicy();
       },
       hide() { cancel(); overlay.hidden = true; A.player.leaveSpicy(); },
