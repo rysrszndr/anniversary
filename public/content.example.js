@@ -155,8 +155,8 @@ window.CONTENT = {
       { type: "sunflower", note: "[Tiny note 1]" },
       { type: "gerbera", color: "pink", note: "[Tiny note 2]" },
       { type: "sunflower", note: "[Tiny note 3]" },
-      { type: "sunflower", note: "[Tiny note 4]" },
-      { type: "gerbera", color: "orange", note: "[Tiny note 5]" },
+      { type: "gerbera", color: "orange", note: "[Tiny note 4]" },
+      { type: "gerbera", color: "pink", note: "[Tiny note 5]" },
     ],
     /* Random notes for flowers she plants herself */
     plantedNotes: ["[Planted note 1]", "[Planted note 2]", "[Planted note 3]", "[Planted note 4]"],
