@@ -31,6 +31,7 @@
   const PLANT_MAX_Y = 468;           // planting area (bottom)
   const MAX_PLANTED = 14;            // how many flowers she can plant
   const BG_FLOWERS = 26;             // small flowers in the background field
+  const SUNFLOWERS = 0.7;            // ✏️ share of sunflowers (0 to 1) in the background field and in flowers she plants
 
   /* ✏️ Colours */
   const COLORS = {
@@ -363,7 +364,7 @@
     for (let i = 0; i < BG_FLOWERS; i++) {
       const y = 322 + rnd() * 46;
       const depth = (y - 322) / 46;                       // 0 = far, 1 = near
-      const isSun = rnd() < 0.45;
+      const isSun = rnd() < SUNFLOWERS;
       bg.push({
         type: isSun ? 'sunflower' : 'gerbera', color: rnd() < 0.5 ? 'pink' : 'orange',
         x: (i + rnd()) * (W / BG_FLOWERS), y, h: 70 + rnd() * 60,
@@ -401,7 +402,7 @@
     [
       { type: 'sunflower', x: 14, y: 612, h: 100, scale: 1.55, bend: 6 },
       { type: 'gerbera', color: 'pink', x: 346, y: 606, h: 90, scale: 1.45, bend: -5 },
-      { type: 'gerbera', color: 'orange', x: 292, y: 600, h: 62, scale: 1.15, bend: 4 },
+      { type: 'sunflower', x: 292, y: 600, h: 62, scale: 1.15, bend: 4 },
     ].forEach((f) => front.append(makeFlower(Object.assign({ detail: 'mid', open: true, amp: 1.6, leafFill: 'gdLeafFg' }, f)).outer));
     for (let i = 0; i < 12; i++) {
       front.append(grassClump(i * 32 + fgr() * 16, H + 2, fgr, { n: 8, hgt: 46 + fgr() * 40, spread: 26, colors: ['#3E7A2E', '#4F8F38', '#2F6824', '#5E9E45'] }));
@@ -514,7 +515,7 @@
       const pt = mid.createSVGPoint();
       pt.x = e.clientX; pt.y = e.clientY;
       const p = pt.matrixTransform(mid.getScreenCTM().inverse());
-      const isSun = Math.random() < 0.4;
+      const isSun = Math.random() < SUNFLOWERS;
       const item = {
         type: isSun ? 'sunflower' : 'gerbera',
         color: isSun ? undefined : rand(['pink', 'orange']),
