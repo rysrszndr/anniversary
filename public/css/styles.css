@@ -52,6 +52,13 @@ h1:focus-visible { outline: none; }
 }
 .nowrap { white-space: nowrap; }
 
+/* ---- Screens that don't scroll (js: app.js → NO_SCROLL) ----
+   The passcode, face check, match card and hub stay still: no scrolling
+   and no rubber-band bounce. The rooms and the letter scroll as normal.
+   (If a locked screen ever doesn't fit, e.g. a very small phone, app.js
+   leaves scrolling on for it so nothing is cut off.) */
+html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: none; height: 100%; }
+
 /* ---- App column ---- */
 .app {
   position: relative;
@@ -1033,6 +1040,29 @@ body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opaci
    One-time animations (screens fading in, cards settling, flips, the letter
    opening) still play, because they are short and happen when she taps.
    The garden still sways, just more gently (garden.js → WIND.calm).     */
+/* ---- Short phones (e.g. iPhone SE): the screens that don't scroll get a
+   little more compact so they still fit. Sizes follow the screen height
+   (dvh), so normal-size phones look exactly the same. ---- */
+.keypad button { width: clamp(58px, 9.4dvh, 76px); height: clamp(58px, 9.4dvh, 76px); }
+.keypad { grid-template-columns: repeat(3, clamp(58px, 9.4dvh, 76px)); row-gap: clamp(8px, 1.7dvh, 14px); }
+.cam-frame { width: min(76vw, 280px, 36dvh); }
+.tile { min-height: clamp(90px, 14.6dvh, 124px); }
+@media (max-height: 760px) {
+  [data-screen="passcode"] .stack, [data-screen="face"] .stack,
+  [data-screen="match"] .stack, [data-screen="hub"] .stack { gap: 10px; }
+  .screen[data-screen="passcode"], .screen[data-screen="face"],
+  .screen[data-screen="match"], .screen[data-screen="hub"] { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .pad-top { padding-top: 10px; }
+  .badge-icon { transform: scale(.8); margin: -6px 0; }
+  .tiles { gap: 10px; margin-top: 2px; }
+  .screen[data-screen="hub"] .stack { gap: 8px; }
+  .tile { gap: 8px; padding: 12px 14px; }
+  .tile-icon { width: 38px; height: 38px; border-radius: 12px; }
+  .tile-icon svg { width: 20px; height: 20px; }
+  .letter-card { padding: 14px 16px; }
+  .letter-icon { width: 44px; height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ambient, .g-petals { display: none; }
   .g-cloud, .envelope:not(.opening), .music-pill.playing .pill-cover,

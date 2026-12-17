@@ -116,7 +116,7 @@ window.CONTENT = {
     { src: "photos/photo10.jpg", label: "[Date or place 10]", caption: "[Caption on the back of photo 10]" },
   ],
 
-  /* ---- SCREEN 7: Quiz about {creator} (8 questions) -------------------
+  /* ---- SCREEN 7: Quiz about {creator} (10 questions; any number works) -
      answers = every answer you accept. Case, accents and small typos are
                forgiven. The FIRST one is shown when the answer is revealed.
      hint    = shown after the first wrong try
@@ -132,13 +132,15 @@ window.CONTENT = {
       { q: "[Question 6]", answers: ["[answer 6]"], hint: "[Hint 6]", joke: "[Joke 6]" },
       { q: "[Question 7]", answers: ["[answer 7]"], hint: "[Hint 7]", joke: "[Joke 7]" },
       { q: "[Question 8]", answers: ["[answer 8]"], hint: "[Hint 8]", joke: "[Joke 8]" },
+      { q: "[Question 9]", answers: ["[answer 9]"], hint: "[Hint 9]", joke: "[Joke 9]" },
+      { q: "[Question 10]", answers: ["[answer 10]"], hint: "[Hint 10]", joke: "[Joke 10]" },
     ],
     /* Shown at random after a correct answer */
     praise: ["Correct! 🎉", "Yes!! 💘", "Nailed it.", "Look at you go ✨", "Obviously 😌"],
     /* End screen message: the first entry whose "min" score is reached wins */
     results: [
-      { min: 8, text: "[Perfect score message]" },
-      { min: 5, text: "[Pretty good score message]" },
+      { min: 10, text: "[Perfect score message]" },
+      { min: 6, text: "[Pretty good score message]" },
       { min: 0, text: "[Low score message, e.g. We clearly need more video calls.]" },
     ],
   },
