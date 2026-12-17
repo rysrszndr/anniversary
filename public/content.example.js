@@ -93,8 +93,6 @@ window.CONTENT = {
     { src: "photos/photo9.jpg", label: "[Date or place 9]", caption: "[Caption on the back of photo 9]" },
     { src: "photos/photo10.jpg", label: "[Date or place 10]", caption: "[Caption on the back of photo 10]" },
   ],
-  /* How many photos per page (pages are swiped or paged with the arrows) */
-  photosPerPage: 6,
 
   /* ---- SCREEN 7: Quiz about {creator} (8 questions) -------------------
      answers = every answer you accept. Case, accents and small typos are

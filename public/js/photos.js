@@ -1,33 +1,41 @@
 /* ==========================================================================
-   photos.js: SCREEN 6, polaroid grid. Tap a photo to flip it and read
-   the caption on the back. Swipe left/right or use the arrows for more.
+   photos.js: SCREEN 6, the polaroids.
    --------------------------------------------------------------------------
+   1. One big polaroid at a time ("3 of 10"). Arrows, swipe or the dots move
+      between them; tap a photo to flip it and read the caption on the back.
+   2. On the last photo, "See them all together ♡" deals every photo into a
+      grid. "One by one again" starts over.
+   Every visit starts one by one. Once she has reached the end, a small
+   "Skip to all photos" link lets her jump straight to the grid.
+
    ✏️ Photos, labels and captions: content.js → photos.
-      Photos per page: content.js → photosPerPage.
       The little tilt of each polaroid: TILTS below.
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, h, fill, replay, deal } = A.util;
+  const { C, $, h, fill, replay, deal, store } = A.util;
 
   const TILTS = [-2.5, 1.8, 2.2, -1.6, -1.2, 2.6, 1.4, -2.2, 2, -1.8, 1.1, -2.4];     // degrees
   const PLACEHOLDER_TINTS = ['#F9D9E3', '#FFE6D5', '#FFF1C7', '#E6DDF7', '#DDF0E4', '#FCD3DE'];
 
   A.initPhotos = function () {
     const photos = C.photos || [];
-    const per = Math.max(2, C.photosPerPage || 6);
-    const pages = Math.max(1, Math.ceil(photos.length / per));
-    let page = 0;
+    let cur = 0;          // which photo is showing (one-by-one mode)
+    let all = false;      // true = the grid with every photo
 
     const grid = $('#polaroids');
     const dots = $('#photoDots');
     const prev = $('#photoPrev');
     const next = $('#photoNext');
+    const count = $('#photoCount');
+    const allBtn = $('#photoAll');
+    const skipBtn = $('#photoSkip');
+    const againBtn = $('#photoAgain');
 
     /** Build one polaroid (front = photo + label, back = caption). */
     function card(p, i) {
       const placeholder = () => h('span', { class: 'pol-placeholder', style: `background:${PLACEHOLDER_TINTS[i % PLACEHOLDER_TINTS.length]}` }, `[Photo ${i + 1}]`);
-      const img = p.src ? h('img', { src: p.src, alt: '', loading: i < per ? 'eager' : 'lazy', decoding: 'async' }) : null;
+      const img = p.src ? h('img', { src: p.src, alt: '', loading: i < 2 ? 'eager' : 'lazy', decoding: 'async' }) : null;
       if (img) img.onerror = () => img.replaceWith(placeholder());   // file missing or misspelled → coloured square
       const front = h('span', { class: 'pol-face pol-front' },
         img || placeholder(),
@@ -47,30 +55,71 @@
       return btn;
     }
 
-    /** Draw the current page. dir = 1 (came from the right) or -1. */
-    function render(dir) {
-      const slice = photos.slice(page * per, page * per + per);
-      grid.replaceChildren(...slice.map((p, k) => card(p, page * per + k)));
+    const cards = photos.map((p, i) => card(p, i));
+    grid.replaceChildren(...cards);
+
+    /** One by one: show photo i. dir = 1 (came from the right), -1, or 0. */
+    function showOne(i, dir) {
+      cur = i;
+      cards.forEach((c, k) => {
+        c.classList.toggle('current', k === i);
+        if (k !== i) { c.classList.remove('flipped'); c.setAttribute('aria-pressed', 'false'); }   // others back to the photo side
+      });
       grid.classList.remove('in-left', 'in-right');
-      if (dir) replay(grid, dir > 0 ? 'in-right' : 'in-left');
-      else if (grid.closest('.screen.active')) deal(grid);
-      dots.replaceChildren(...Array.from({ length: pages }, (_, i) => h('span', { class: i === page ? 'on' : '' })));
-      dots.setAttribute('aria-label', `Page ${page + 1} of ${pages}`);
+      // moving between photos slides them in; the deal-in entrance is only
+      // for the first one (otherwise photo 10 would wait for its turn)
+      if (dir) { grid.classList.remove('deal'); replay(grid, dir > 0 ? 'in-right' : 'in-left'); }
+      count.textContent = `${i + 1} of ${photos.length}`;
+      dots.replaceChildren(...photos.map((_, k) => h('span', { class: k === i ? 'on' : '' })));
+      dots.setAttribute('aria-label', `Photo ${i + 1} of ${photos.length}`);
       dots.setAttribute('role', 'img');
-      prev.disabled = page === 0;
-      next.disabled = page >= pages - 1;
-      $('#photoPager').hidden = pages < 2;
+      prev.disabled = i === 0;
+      next.disabled = i >= photos.length - 1;
+      const last = i >= photos.length - 1;
+      allBtn.hidden = !last;                                   // the end: offer the grid
+      skipBtn.hidden = last || !store.get('photosSeenAll', false);
+      againBtn.hidden = true;
     }
-    /** Go one page forward (d = 1) or back (d = -1). */
+
+    /** Move one photo forward (d = 1) or back (d = -1). */
     function go(d) {
-      const np = Math.min(pages - 1, Math.max(0, page + d));
-      if (np === page) return;
-      page = np;
+      if (all) return;
+      const n = Math.min(photos.length - 1, Math.max(0, cur + d));
+      if (n === cur) return;
       A.sfx.play('whoosh');
-      render(d);
+      showOne(n, d);
     }
+
+    /** Start (again) one by one, at the first photo. */
+    function startOne(animate) {
+      all = false;
+      grid.classList.add('one');
+      $('#photoPager').hidden = photos.length < 2;
+      showOne(0, 0);
+      if (animate) deal(grid);
+    }
+
+    /** The end: every photo together, dealt into a grid. */
+    function showAll() {
+      all = true;
+      store.set('photosSeenAll', true);
+      grid.classList.remove('one', 'in-left', 'in-right');
+      cards.forEach((c) => c.classList.remove('current'));
+      $('#photoPager').hidden = true;
+      allBtn.hidden = true;
+      skipBtn.hidden = true;
+      againBtn.hidden = false;
+      count.textContent = `All ${photos.length} of us ♡`;
+      A.sfx.play('reveal');
+      deal(grid);
+      $('#photosTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
+    allBtn.addEventListener('click', showAll);
+    skipBtn.addEventListener('click', showAll);
+    againBtn.addEventListener('click', () => { A.sfx.play('whoosh'); startOne(true); $('#photosTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
     // Swipe left/right on the photos to change page
     let sx = null, sy = null;
@@ -84,7 +133,10 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
     });
 
-    render(0);
-    return {};
+    startOne(false);
+    return {
+      /** Every visit starts one by one (app.js then deals the first photo in). */
+      show() { startOne(false); },
+    };
   };
 })(window.Anniv = window.Anniv || {});

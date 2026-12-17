@@ -169,14 +169,22 @@
       <div class="stack">
         <h1 class="title" id="photosTitle" tabindex="-1">Photos</h1>
         <p class="muted">Tap a photo to flip it over.</p>
+        <!-- One big photo at a time first (arrows / swipe), then all of them
+             together in a grid at the end (js: photos.js) -->
+        <p class="photo-count" id="photoCount" aria-live="polite"></p>
         <div class="polaroid-viewport own-entrance" id="photoViewport">
-          <div class="polaroids" id="polaroids" data-enter="deal"></div>
+          <div class="polaroids one" id="polaroids" data-enter="deal"></div>
         </div>
-        <nav class="pager" id="photoPager" aria-label="Photo pages">
-          <button type="button" class="icon-btn" id="photoPrev" data-sfx="none" aria-label="Previous photos"><span data-icon="back"></span></button>
+        <nav class="pager" id="photoPager" aria-label="Photos">
+          <button type="button" class="icon-btn" id="photoPrev" data-sfx="none" aria-label="Previous photo"><span data-icon="back"></span></button>
           <span class="pager-dots" id="photoDots"></span>
-          <button type="button" class="icon-btn" id="photoNext" data-sfx="none" aria-label="More photos"><span data-icon="fwd"></span></button>
+          <button type="button" class="icon-btn" id="photoNext" data-sfx="none" aria-label="Next photo"><span data-icon="fwd"></span></button>
         </nav>
+        <div class="photo-actions">
+          <button type="button" class="btn btn-primary" id="photoAll" data-sfx="none" hidden>See them all together ♡</button>
+          <button type="button" class="link-btn" id="photoSkip" data-sfx="none" hidden>Skip to all photos</button>
+          <button type="button" class="link-btn" id="photoAgain" data-sfx="none" hidden>One by one again</button>
+        </div>
       </div>
     </section>
 
