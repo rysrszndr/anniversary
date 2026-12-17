@@ -454,6 +454,17 @@ body.theme-wine .app-bg::after { opacity: 1; }
 /* The photos use a little of the screen margin so they can be bigger */
 .polaroid-viewport { overflow: hidden; padding: 6px 6px 10px; margin: 0 -14px; touch-action: pan-y; }
 .polaroids { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 10px; }
+/* First: one big polaroid at a time (.one). Only the .current one shows. */
+.polaroids.one { grid-template-columns: 1fr; padding: 0 11%; }
+.polaroids.one > .polaroid:not(.current) { display: none; }
+.polaroids.one .pol-face { padding: 10px 10px 0; }
+.polaroids.one .pol-label { height: 46px; font-size: 1.1rem; }
+.polaroids.one .pol-caption { font-size: 1.25rem; line-height: 32px; }
+.polaroids.one .pol-back { background: repeating-linear-gradient(transparent 0 31px, #F6D3DE 31px 32px), #FFFDF8; }
+#photosTitle { scroll-margin-top: 84px; }   /* scrolling back up stops below the top bar */
+.photo-count { margin: -4px 0 0; text-align: center; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); min-height: 1.2em; }
+.photo-actions { display: flex; justify-content: center; }
+.photo-actions .btn { min-width: 220px; animation: fadeUp .5s var(--ease-out) both; }
 .polaroids.in-right { animation: slideR .4s var(--ease-out); }
 .polaroids.in-left { animation: slideL .4s var(--ease-out); }
 @keyframes slideR { from { opacity: 0; transform: translateX(40px); } }
@@ -477,7 +488,7 @@ body.theme-wine .app-bg::after { opacity: 1; }
 }
 .pol-caption { font-family: var(--display); font-style: italic; font-size: 1rem; line-height: 26px; color: var(--text); text-align: center; overflow-wrap: anywhere; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 18px; }
-.pager-dots { display: flex; gap: 8px; }
+.pager-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 200px; }
 .pager-dots span { width: 8px; height: 8px; border-radius: 99px; background: var(--border); transition: width .3s var(--spring), background-color .3s; }
 .pager-dots span.on { width: 24px; background: var(--accent); }
 

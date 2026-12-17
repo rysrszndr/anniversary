@@ -66,6 +66,7 @@ anniversary-site/
 | Loudness, echo and notes of the sound effects | `public/js/sfx.js` | `VOLUME`, `ECHO`, `SOUNDS` |
 | How slowly screens and cards come in | `public/css/styles.css` | `--enter-…` and `--deal-…` under "Entrances" |
 | Tilt of the song cards / photos | `public/js/songs.js`, `public/js/photos.js` | `TILTS` |
+| Photos room: one big photo at a time, then all of them in a grid (add or remove photos in the list and it adapts) | `public/content.js` | `photos` |
 | Room names, icons, tile colours | `public/js/app.js` | `ROOMS` |
 | Album covers for the songs | `public/covers/` + `public/content.js` | `cover: "covers/song1.jpg"` |
 | Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
