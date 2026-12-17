@@ -1,29 +1,42 @@
 /* ==========================================================================
    spicy.js: SCREEN 10, the 18+ spicy corner (dark wine theme).
    --------------------------------------------------------------------------
-   She presses and HOLDS the button for HOLD_MS to reveal what is inside.
-   Right now the inside is blank: it only shows content.js → spicy.placeholder.
+   1. She presses and HOLDS the 🥵 button for HOLD_MS.
+   2. A pop-up asks her to only go on when she's alone.
+   3. Photos appear under a shiny "scratch me" cover. She rubs it off with
+      her finger (or mouse) to uncover each photo. Once most of it is gone,
+      the rest of the cover melts away and the caption shows.
+   Every visit starts locked and covered again.
 
-   ✏️ Texts: content.js → spicy.warning and spicy.placeholder.
+   ✏️ Texts and photos: content.js → spicy (warning, alone, scratchHint, photos).
    ✏️ Music: content.js → spicy.songs. Opening this screen pauses our songs
       and plays a random one of these; leaving brings our song back
       where it left off (see player.js).
-   ✏️ To add real content later, put it inside <div id="spicyContent"> in
-      index.html (screen 10). It appears after the press-and-hold.
+   ✏️ Scratch feel: BRUSH (finger size) and DONE_AT (how much she has to
+      uncover before the rest disappears) below.
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, fill, vibrate, replay, burstAt } = A.util;
+  const { C, $, h, fill, vibrate, replay, burstAt } = A.util;
 
   const HOLD_MS = 1300;   // how long she has to hold, in milliseconds
+  const BRUSH = 20;       // ✏️ scratch brush radius (CSS pixels) — about a fingertip
+  const DONE_AT = 0.6;    // ✏️ 0.6 = uncover 60% and the rest melts away
 
   A.initSpicy = function () {
     const sp = C.spicy || {};
+    const al = sp.alone || {};
     const gate = $('#spicyGate');
     const content = $('#spicyContent');
     const holdBtn = $('#holdBtn');
+    const overlay = $('#aloneOverlay');
+    const grid = $('#scratchGrid');
     $('#spicyWarning').textContent = fill(sp.warning || '18+ only.');
-    $('#spicyPlaceholder').textContent = fill(sp.placeholder || '');
+    $('#spicyHint').textContent = fill(sp.scratchHint || 'Rub each photo to uncover it.');
+    $('#aloneTitle').textContent = fill(al.title || 'Wait… are you alone?');
+    $('#aloneText').textContent = fill(al.text || 'Only scratch these when it\'s just you.');
+    $('#aloneOk').textContent = fill(al.ok || "I'm alone");
+    $('#aloneLater').textContent = fill(al.later || 'Not now');
 
     /* ---- Press and hold: a ring fills up while she holds ---- */
     let raf = null, t0 = 0;
@@ -32,7 +45,7 @@
     function tick(now) {
       const p = Math.min(1, (now - t0) / HOLD_MS);
       setP(p);
-      if (p >= 1) { raf = null; reveal(); return; }
+      if (p >= 1) { raf = null; held(); return; }
       raf = requestAnimationFrame(tick);
     }
     function start(e) {
@@ -62,22 +75,163 @@
     holdBtn.addEventListener('contextmenu', (e) => e.preventDefault());
     holdBtn.addEventListener('click', (e) => e.preventDefault());
 
-    /** Held long enough: show what is inside. */
-    function reveal() {
+    /** Held long enough: first the "are you alone?" pop-up. */
+    function held() {
       A.sfx.holdStop();
       A.sfx.play('reveal');
       vibrate([30, 30, 60]);
-      burstAt(holdBtn, { count: 16, chars: ['♥', '✦'], colors: ['#FF7AA8', '#FFC392', '#F6C026'] });
       holdBtn.classList.remove('holding');
+      overlay.hidden = false;
+      replay($('.alone-card', overlay), 'pop');
+      $('.alone-card', overlay).focus({ preventScroll: true });
+    }
+    /** "I'm alone": show the scratch cards. */
+    function enter() {
+      overlay.hidden = true;
+      burstAt(holdBtn, { count: 16, chars: ['♥', '✦'], colors: ['#FF7AA8', '#FFC392', '#F6C026'] });
       gate.hidden = true;
       content.hidden = false;
       replay(content, 'reveal');
+      buildCards();
+    }
+    /** "Not now": back to the locked button. */
+    function later() {
+      overlay.hidden = true;
+      setP(0);
+      holdBtn.focus({ preventScroll: true });
+    }
+    $('#aloneOk').addEventListener('click', enter);
+    $('#aloneLater').addEventListener('click', later);
+    overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') later(); });
+
+    /* ---- Scratch-to-reveal cards ---- */
+    const photos = sp.photos || [];
+
+    function buildCards() {
+      grid.replaceChildren(...photos.map((p, i) => scratchCard(p, i)));
+    }
+
+    /** One photo under a scratchable cover. */
+    function scratchCard(p, i) {
+      const img = h('img', { src: p.src || '', alt: '', draggable: 'false' });
+      const canvas = h('canvas', {
+        class: 'scratch-cover', tabindex: '0', role: 'button',
+        'aria-label': `Hidden photo ${i + 1}. Rub to uncover it, or press Enter.`,
+      });
+      const cap = h('p', { class: 'scratch-caption' }, fill(p.caption || ''));
+      const frame = h('div', { class: 'scratch-frame' }, img, canvas);
+      const card = h('figure', { class: 'scratch-card', style: `--tilt:${i % 2 ? 1.6 : -1.8}deg` }, frame, cap);
+      img.onerror = () => frame.classList.add('missing');   // file missing → plain wine square
+      // draw the cover once the card has its size on screen
+      requestAnimationFrame(() => paintCover(canvas, i));
+      wireScratch(canvas, card);
+      return card;
+    }
+
+    /** The shiny rose-gold cover with "scratch me". */
+    function paintCover(canvas, i) {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(1, Math.round(r.width * dpr));
+      canvas.height = Math.max(1, Math.round(r.height * dpr));
+      const g = canvas.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = r.width, hh = r.height;
+      const grad = g.createLinearGradient(0, 0, w, hh);
+      grad.addColorStop(0, '#9E4A5E');
+      grad.addColorStop(0.35, '#E7A6B4');
+      grad.addColorStop(0.5, '#FBD9E0');
+      grad.addColorStop(0.65, '#D98A9C');
+      grad.addColorStop(1, '#7E3248');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, hh);
+      // fine diagonal foil lines
+      g.globalAlpha = 0.12;
+      g.strokeStyle = '#fff';
+      g.lineWidth = 1;
+      for (let x = -hh; x < w; x += 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + hh, hh); g.stroke(); }
+      // little hearts and sparkles
+      g.globalAlpha = 0.5;
+      g.fillStyle = '#fff';
+      g.font = '14px system-ui, sans-serif';
+      g.textAlign = 'center';
+      [[0.2, 0.18, '♥'], [0.8, 0.25, '✦'], [0.15, 0.78, '✦'], [0.82, 0.82, '♥'], [0.5, 0.12, '·']].forEach(([x, y, c]) => g.fillText(c, w * x, hh * y));
+      // the label
+      g.globalAlpha = 1;
+      g.fillStyle = 'rgba(58, 26, 40, .82)';
+      g.font = '700 15px Quicksand, system-ui, sans-serif';
+      g.fillText('scratch me', w / 2, hh / 2 - 4);
+      g.font = '22px system-ui, sans-serif';
+      g.fillText(i % 2 ? '🤭' : '🥵', w / 2, hh / 2 + 24);
+      canvas.classList.remove('gone');
+    }
+
+    /** Rubbing: erase the cover along the finger's path. */
+    function wireScratch(canvas, card) {
+      const g = () => canvas.getContext('2d');
+      let down = false, last = null, lastSound = 0, moves = 0, done = false;
+
+      const point = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+      function scratchTo(pt) {
+        const c = g();
+        const dpr = canvas.width / canvas.getBoundingClientRect().width;
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.globalCompositeOperation = 'destination-out';
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.lineWidth = BRUSH * 2;
+        c.beginPath();
+        c.moveTo((last || pt).x, (last || pt).y);
+        c.lineTo(pt.x + 0.01, pt.y);
+        c.stroke();
+        last = pt;
+        const now = performance.now();
+        if (now - lastSound > 70) { lastSound = now; A.sfx.play('scratch'); }
+        if (++moves % 8 === 0) checkDone();
+      }
+      /** How much is uncovered? Looks at every 16th pixel of the cover. */
+      function checkDone() {
+        if (done) return;
+        const d = g().getImageData(0, 0, canvas.width, canvas.height).data;
+        let clear = 0, total = 0;
+        for (let k = 3; k < d.length; k += 64) { total++; if (d[k] < 40) clear++; }
+        if (total && clear / total >= DONE_AT) finish();
+      }
+      /** Uncovered enough: the rest melts away. */
+      function finish() {
+        if (done) return;
+        done = true;
+        canvas.classList.add('gone');
+        card.classList.add('revealed');
+        A.sfx.play('sparkle');
+        vibrate(25);
+        burstAt(canvas, { count: 14, chars: ['♥', '✦', '♡'], colors: ['#FF7AA8', '#FFC392', '#F6C026'] });
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (done) return;
+        down = true; last = null;
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+        scratchTo(point(e));
+      });
+      canvas.addEventListener('pointermove', (e) => { if (down && !done) scratchTo(point(e)); });
+      const up = () => { if (down) { down = false; last = null; checkDone(); } };
+      canvas.addEventListener('pointerup', up);
+      canvas.addEventListener('pointercancel', up);
+      canvas.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish(); } });
     }
 
     return {
       /** Every visit starts locked again. */
-      show() { cancel(); gate.hidden = false; content.hidden = true; setP(0); A.player.enterSpicy(); },
-      hide() { cancel(); A.player.leaveSpicy(); },
+      show() {
+        cancel(); gate.hidden = false; content.hidden = true; overlay.hidden = true; setP(0);
+        grid.replaceChildren();
+        A.player.enterSpicy();
+      },
+      hide() { cancel(); overlay.hidden = true; A.player.leaveSpicy(); },
     };
   };
 })(window.Anniv = window.Anniv || {});
