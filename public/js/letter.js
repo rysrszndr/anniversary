@@ -105,31 +105,43 @@
       skipping = false;
       sheet.hidden = false;
       end.hidden = true;
-      skipBtn.hidden = skipping;
+      skipBtn.classList.remove('done');
       typed.replaceChildren();
       sheet.classList.remove('rise', 'unfold');
       replay(sheet, fromEnvelope ? 'unfold' : 'rise');
       if (fromEnvelope) setTimeout(() => burstAt(sheet, { count: 18, chars: ['♥', '✦', '♡', '✧'] }), 500);
       window.scrollTo({ top: 0 });
       await wait(skipping ? 0 : fromEnvelope ? 1100 : 500);
-      for (const b of blocks) {
-        if (my !== run) return;
-        const p = h('p', { class: b.cls });
+      // The whole letter is laid out at once, with the not-yet-typed part
+      // invisible but still taking up its space. So the paper is already its
+      // full length, and the lines wrap where they finally will: nothing moves
+      // while it types.
+      const parts = blocks.map((b) => {
+        const shown = document.createTextNode('');
+        const rest = h('span', { class: 'l-rest' }, b.text);
+        const p = h('p', { class: b.cls }, shown, rest);
         typed.append(p);
-        if (skipping) { p.textContent = b.text; continue; }
+        return { b, p, shown, rest: rest.firstChild };
+      });
+      const showAll = () => parts.forEach((x) => { x.shown.data = x.b.text; x.rest.data = ''; });
+      for (const x of parts) {
+        if (my !== run) return;
+        if (skipping) { showAll(); break; }
         const caret = h('span', { class: 'caret' });
-        const node = document.createTextNode('');
-        p.append(node, caret);
-        for (let i = 0; i < b.text.length; i++) {
+        x.p.insertBefore(caret, x.rest.parentNode);
+        const text = x.b.text;
+        for (let i = 0; i < text.length; i++) {
           if (my !== run) return;
-          if (skipping) { node.data = b.text; break; }
-          const ch = b.text[i];
-          node.data += ch;
+          if (skipping) break;
+          const ch = text[i];
+          x.shown.data = text.slice(0, i + 1);
+          x.rest.data = text.slice(i + 1);
           if (i % 3 === 0 && ch !== ' ') A.sfx.play('type');  // soft typewriter ticks
           await wait(/[.!?]/.test(ch) ? PAUSE_STOP : /[,;:]/.test(ch) ? PAUSE_COMMA : TYPE_MS);
         }
         caret.remove();
-        await wait(skipping ? 0 : 320);
+        if (skipping) { showAll(); break; }
+        await wait(320);
       }
       if (my !== run) return;
       finish();
@@ -137,7 +149,7 @@
 
     /** The finale: big "Happy 1st anniversary", hearts and the two buttons. */
     function finish() {
-      skipBtn.hidden = true;
+      skipBtn.classList.add('done');   // fades out but keeps its space, so the paper doesn't shrink
       end.hidden = false;
       replay(end, 'pop');
       A.sfx.play('fanfare');
