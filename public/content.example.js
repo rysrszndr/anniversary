@@ -59,6 +59,24 @@ window.CONTENT = {
     subtitle: "Six little rooms, one letter. Open them all to unlock it.",
   },
 
+  /* ---- Room pop-ups ------------------------------------------------------
+     A little card that pops up when she opens a room, saying what's inside.
+     everyVisit: false = only the first time she opens each room (she can
+     open it again any time with the ⓘ button next to the room's name);
+     true = every time.
+     Remove a room's entry to skip its pop-up. {nickname} works here too. */
+  intros: {
+    everyVisit: false,
+    button: "Let's go ♡",
+    songs:  { emoji: "🎶", title: "Our songs",    text: "Songs that make me think of you. Tap a cover to read why it's ours, and ▶ to play it." },
+    photos: { emoji: "📸", title: "Our photos",   text: "Some of my favourite moments of us. They come one by one (tap a photo to read the back), and at the end you'll see them all together." },
+    quiz:   { emoji: "💭", title: "The quiz",     text: "How well do you know us, {nickname}? A few questions about our story. No pressure… mostly. 😌" },
+    garden: { emoji: "🌷", title: "Our garden",   text: "A little garden that grows with us. Make the buds bloom, plant new ones, and call a breeze." },
+    jar:    { emoji: "🫙", title: "Reason jar",   text: "A jar full of reasons I love you. Pull one out, then another, as many as you like." },
+    spicy:  { emoji: "🥵", title: "Spicy corner", text: "Just for us, 18+ only. Make sure nobody's looking over your shoulder…" },
+    letter: { emoji: "💌", title: "The letter",   text: "You opened every room. This last one is a letter from me. Take your time." },
+  },
+
   /* ---- SCREEN 5: Our songs --------------------------------------------
      src    = an audio file you put in public/audio/ (mp3 or m4a), e.g.
               "audio/song1.mp3", or a direct link to an audio file.

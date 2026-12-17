@@ -17,6 +17,7 @@
   <script>if (!window.CONTENT) document.write('<script src="content.example.js"><\/script>');</script>
   <!-- The site's scripts, in order (plain scripts, so double-clicking index.html works too) -->
   <script defer src="js/util.js"></script>
+  <script defer src="js/background.js"></script>
   <script defer src="js/sfx.js"></script>
   <script defer src="js/player.js"></script>
   <script defer src="js/passcode.js"></script>
@@ -32,7 +33,12 @@
 </head>
 <body>
 <div class="app" id="app">
-  <div class="app-bg" aria-hidden="true"></div>
+  <!-- Page background: gradient + grain, and the small icons drifting and twinkling (js: background.js) -->
+  <div class="app-bg" aria-hidden="true">
+    <div class="bg-motifs light"><span class="bg-motif a"></span><span class="bg-motif b"></span></div>
+    <div class="bg-motifs wine"><span class="bg-motif a"></span><span class="bg-motif b"></span></div>
+    <div class="bg-motifs twinkles" id="bgTwinkles"></div>
+  </div>
 
   <!-- Shared top bar (hub + rooms): back button and the music pill -->
   <header class="topbar" id="topbar" hidden>
@@ -303,6 +309,16 @@
     </section>
 
   </main>
+  <!-- The pop-up that says what's in a room (✏️ text: content.js → intros; js: app.js) -->
+  <div class="intro-overlay" id="introOverlay" hidden>
+    <div class="intro-backdrop" id="introBackdrop"></div>
+    <div class="intro-card" id="introCard" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introText" tabindex="-1">
+      <span class="intro-emoji" id="introEmoji" aria-hidden="true"></span>
+      <h2 class="intro-title" id="introTitle"></h2>
+      <p class="intro-text" id="introText"></p>
+      <button type="button" class="btn btn-primary btn-wide" id="introOk" data-sfx="none"></button>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 </body>
