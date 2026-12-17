@@ -5,14 +5,15 @@
    drift slowly upwards and breathe. This adds a few single sparkles and
    hearts that fade in, glint and fade out again, each in its own rhythm,
    and pick a new spot every time they twinkle.
-   They stop when her phone asks for less motion.
+   They keep going even when her phone asks for less motion (they are slow
+   and gentle, like the garden's sway).
 
    ✏️ How many: COUNT. How slow: DURATION (seconds, min and max).
    ========================================================================== */
 (function (A) {
   'use strict';
 
-  const COUNT = 14;              // ✏️ how many twinkles at once
+  const COUNT = 20;              // ✏️ how many twinkles at once
   const DURATION = [5, 10];      // ✏️ seconds per twinkle (random in between)
 
   const STAR = '<svg viewBox="-6 -6 12 12"><path d="M0-6Q.7-.7 6 0Q.7 .7 0 6Q-.7 .7-6 0Q-.7-.7 0-6Z" fill="currentColor"/></svg>';
@@ -21,13 +22,13 @@
   function place(el) {
     el.style.left = `${(4 + Math.random() * 92).toFixed(1)}%`;
     el.style.top = `${(4 + Math.random() * 92).toFixed(1)}%`;
-    const size = 7 + Math.random() * 8;
+    const size = 9 + Math.random() * 9;
     el.style.width = el.style.height = `${size.toFixed(0)}px`;
   }
 
   function init() {
     const box = document.getElementById('bgTwinkles');
-    if (!box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!box) return;
     for (let i = 0; i < COUNT; i++) {
       const heart = i % 4 === 0;
       const el = document.createElement('span');

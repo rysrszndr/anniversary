@@ -76,7 +76,7 @@ anniversary-site/
 | Jar animation timing (lid off, the folded note rising, floating out and opening, lid back on) | `public/js/jar.js` | `JAR_TIMES` |
 | Spicy corner music | `public/content.js` + `public/audio/spicy1.mp3`… | `spicy.songs` |
 | Page background (gradient, tiny hearts, grain) | `public/css/styles.css` | `.app-bg` under "Page background" |
-| How the background's small icons drift and blink | `public/css/styles.css`, `public/js/background.js` | the `90s`/`130s` drift and `7s`/`9s` breathing in `.bg-motif`; `COUNT`, `DURATION` |
+| How the background's small icons drift and blink | `public/css/styles.css`, `public/js/background.js` | the `60s`/`85s` drift and `6s`/`8s` breathing in `.bg-motif`; `COUNT`, `DURATION` |
 | The pop-up that says what's in each room (first visit, or every visit) | `public/content.js` | `intros` (`everyVisit`, `button`, one entry per room) |
 | Garden sway strength | `public/js/garden.js` | `WIND` |
 | How long to hold in the spicy corner | `public/js/spicy.js` | `HOLD_MS` |
@@ -176,7 +176,7 @@ To update content later, edit `content.js` and run `npx netlify-cli deploy --pro
 
 Real buttons and labels throughout, 44px+ tap targets, keyboard support (passcode digits,
 garden flowers, hold-to-reveal with Enter/Space), and screen-reader text for the letter.
-If her phone is set to reduce motion (`prefers-reduced-motion`), the never-ending background loops stop (drifting and twinkling icons, floating hearts, clouds, petals, pulsing). One-time animations (screens fading in, cards settling, flips, the letter opening) still play, and the garden still sways, just more gently (`WIND.calm` in `garden.js`).
+If her phone is set to reduce motion (`prefers-reduced-motion`), the never-ending background loops stop (floating hearts, clouds, petals, pulsing); the page background still drifts and twinkles gently. One-time animations (screens fading in, cards settling, flips, the letter opening) still play, and the garden still sways, just more gently (`WIND.calm` in `garden.js`).
 
 Sound effects are synthesised in the browser (no files): soft music-box bells, a kalimba,
 a felt piano, soft paper swoops (cards flipping, the letter sliding out and unfolding, scratching) and airy
