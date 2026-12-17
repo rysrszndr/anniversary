@@ -70,13 +70,14 @@ anniversary-site/
 | Album covers for the songs | `public/covers/` + `public/content.js` | `cover: "covers/song1.jpg"` |
 | Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
 | Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
-| Typing speed of the letter, envelope sealing/opening timing | `public/js/letter.js` | `TYPE_MS`, `SEAL`, `OPEN` |
+| Typing speed of the letter, envelope opening timing | `public/js/letter.js` | `TYPE_MS`, `OPEN` |
 | Jar animation timing (unscrew, lift, rise, fly) | `public/js/jar.js` | `JAR_TIMES` |
 | Spicy corner music | `public/content.js` + `public/audio/spicy1.mp3`… | `spicy.songs` |
 | Page background (gradient, tiny hearts, grain) | `public/css/styles.css` | `.app-bg` under "Page background" |
 | Garden sway strength | `public/js/garden.js` | `WIND` |
 | How long to hold in the spicy corner | `public/js/spicy.js` | `HOLD_MS` |
-| Spicy corner content (blank for now) | `public/index.html` | `<div id="spicyContent">` |
+| Spicy scratch-to-reveal photos, captions, the "are you alone?" pop-up | `public/content.js` + `public/photos/spicy-photo1.jpg`, `spicy-photo2.jpg` | `spicy.photos`, `spicy.alone`, `spicy.scratchHint` |
+| How hard she has to rub (finger size, how much to uncover) | `public/js/spicy.js` | `BRUSH`, `DONE_AT` |
 | Colours and fonts of the whole site | `public/css/styles.css` | `:root` at the top |
 
 Lines marked ✏️ in the code are the ones meant for editing.
@@ -92,6 +93,7 @@ Lines marked ✏️ in the code are the ones meant for editing.
    | Replace | With | Tip |
    |---|---|---|
    | `public/photos/photo1.jpg` … `photo10.jpg` | your photos | portrait fits best; about 1200px on the long side loads fast |
+   | `public/photos/spicy-photo1.jpg`, `spicy-photo2.jpg` | the two scratch-to-reveal photos | portrait (3:4); keep the repo private before adding these |
    | `public/covers/song1.jpg` … `song5.jpg` | album covers | square, about 500×500 |
    | `public/audio/song1.mp3` … `song5.mp3` | the songs | mp3 (or change the path to `.m4a`) |
 
@@ -173,7 +175,7 @@ garden flowers, hold-to-reveal with Enter/Space), and screen-reader text for the
 If her phone is set to reduce motion (`prefers-reduced-motion`), the never-ending background loops stop (floating hearts, clouds, petals, pulsing). One-time animations (screens fading in, cards settling, flips, the letter opening) still play, and the garden still sways, just more gently (`WIND.calm` in `garden.js`).
 
 Sound effects are synthesised in the browser (no files): soft music-box bells, a kalimba,
-a felt piano, real-sounding paper (crinkles, the letter sliding out and unfolding) and airy
+a felt piano, soft paper swoops (cards flipping, the letter sliding out and unfolding, scratching) and airy
 swishes, with a gentle room echo. She can mute them with the speaker button in the top bar. An iPhone in silent mode mutes the effects but not the music.
 
 ## 8. Parked extras (not built yet)

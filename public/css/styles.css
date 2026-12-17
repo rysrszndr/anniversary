@@ -669,13 +669,31 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
 .hold-label { position: relative; display: grid; gap: 6px; justify-items: center; font-weight: 700; line-height: 1.3; }
 .hold-emoji { font-size: 2.2rem; line-height: 1; }
 .spicy-content.reveal { animation: screenIn .6s var(--ease-out) both; }
-/* The blank "coming soon" card (✏️ text: content.js → spicy.placeholder) */
-.spicy-blank {
-  display: grid; place-items: center; gap: 12px; min-height: 240px; text-align: center;
-  background: transparent; box-shadow: inset 0 0 0 2px var(--border); border-radius: var(--radius);
-}
-.spicy-blank p { margin: 0; color: var(--muted); font-family: var(--display); font-style: italic; font-size: 1.2rem; }
-.spicy-blank-emoji { font-size: 2.6rem; line-height: 1; animation: float 3s ease-in-out infinite; }
+/* Scratch-to-reveal photos (js: spicy.js). ✏️ photos: content.js → spicy.photos */
+.spicy-hint { text-align: center; margin: 0 0 4px; }
+.scratch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; padding: 6px 2px 10px; }
+.scratch-card { margin: 0; padding: 8px 8px 10px; background: #FFF6F9; border-radius: 6px; transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .8); transition: transform .4s var(--spring); }
+.scratch-frame { position: relative; aspect-ratio: 3 / 4; border-radius: 3px; overflow: hidden; background: linear-gradient(160deg, #5E2D44, #2A1220); }
+.scratch-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.scratch-frame.missing img { display: none; }
+.scratch-cover { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; border-radius: 3px;
+  transition: opacity .6s ease, transform .6s ease; }
+.scratch-cover:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.scratch-cover.gone { opacity: 0; transform: scale(1.06); pointer-events: none; }
+.scratch-caption { margin: 8px 2px 0; min-height: 1.3em; color: #3A1A28; text-align: center; font-family: var(--display); font-style: italic; font-size: .95rem; line-height: 1.3;
+  opacity: 0; transform: translateY(4px); transition: opacity .5s ease .3s, transform .5s ease .3s; }
+.scratch-card.revealed .scratch-caption { opacity: 1; transform: none; }
+.scratch-card.revealed { transform: rotate(0) scale(1.02); }
+/* "Only when you're alone" pop-up */
+.alone-overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; }
+.alone-backdrop { position: absolute; inset: 0; background: rgba(26, 8, 16, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: fadeIn .4s ease both; }
+.alone-card { position: relative; width: 100%; max-width: 330px; display: grid; justify-items: center; gap: 10px; text-align: center;
+  padding: 28px 22px 20px; border-radius: 26px; background: #4C2436; color: #FFE9F0; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8), inset 0 0 0 1.5px #7A3D59; }
+.alone-card:focus { outline: none; }
+.alone-emoji { font-size: 2.6rem; line-height: 1; }
+.alone-title { margin: 0; font-family: var(--display); font-style: italic; font-size: 1.5rem; }
+.alone-text { margin: 0 0 6px; color: #E7B7C8; }
 
 /* ==========================================================================
    11. The letter
@@ -721,12 +739,8 @@ body.theme-wine .pill-toggle { color: #3A1A28; }
   box-shadow: 0 4px 10px -2px rgba(58, 26, 40, .5), inset 0 0 0 4px #B51658; transition: opacity .35s ease .05s, transform .4s cubic-bezier(.3, 1.4, .6, 1);
 }
 .envelope.opening .env-seal { opacity: 0; transform: translateY(-46px) rotate(-25deg) scale(1.5); }
-/* Sealing (when the screen opens): flap open + no seal → flap closes → seal stamps on */
-.envelope.unsealed .env-seal { opacity: 0; transform: scale(2.3) rotate(-18deg); transition: none; }
-.envelope.stamping .env-seal { animation: sealStamp .5s cubic-bezier(.3, 1.5, .5, 1) both; }
-@keyframes sealStamp { 0% { opacity: 0; transform: scale(2.3) rotate(-18deg); } 55% { opacity: 1; transform: scale(.88) rotate(2deg); } 100% { opacity: 1; transform: none; } }
-.envelope.stamping { animation: envPress .5s ease-out; }
-@keyframes envPress { 50% { transform: translateY(3px) scale(.985); } }
+/* .instant: snap back to closed + sealed with no animation (each visit) */
+.envelope.instant, .envelope.instant * { transition: none !important; animation: none !important; }
 .env-hint { transition: opacity .4s ease; }
 .env-hint.waiting { opacity: 0; }
 .envelope.open .env-flap { transform: rotateX(180deg); z-index: -1; }   /* -1: the letter passes in front of it */
@@ -918,7 +932,7 @@ body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opaci
    The garden still sways, just more gently (garden.js → WIND.calm).     */
 @media (prefers-reduced-motion: reduce) {
   .ambient, .g-petals { display: none; }
-  .g-cloud, .envelope:not(.opening), .spicy-blank-emoji, .music-pill.playing .pill-cover,
+  .g-cloud, .envelope:not(.opening), .music-pill.playing .pill-cover,
   .now-playing.is-playing .np-cover .cover, .cam-frame:not(.live) .corner, #pcUnlock.ready,
   .letter-card.unlocked::after, .hold-btn:not(.holding), .garden .flower:not(.open) .bud { animation: none !important; }
 }

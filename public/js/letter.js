@@ -21,7 +21,6 @@
   const PAUSE_COMMA = 140;   // after , ; :
 
   /* Opening animation timings (ms). */
-  const SEAL = { wait: 750, close: 650, stamp: 500 };   // sealing when the screen opens
   const OPEN = {
     wiggle: 420,   // envelope wiggles, seal pops off
     flap: 650,     // flap swings open
@@ -54,37 +53,21 @@
 
     /** Back to the closed envelope (each time the screen opens). */
     function reset() {
-      const my = ++run;
+      run++;
       stage.hidden = false;
       stage.classList.remove('leaving');
-      env.classList.remove('opening', 'out', 'stamping');
+      // Back to a closed, sealed envelope INSTANTLY (no flap/seal animation),
+      // so it is already sealed while the screen fades in.
+      env.classList.add('instant');
+      env.classList.remove('opening', 'open', 'out', 'unsealed', 'stamping');
+      void env.offsetWidth;                 // apply the closed state right now
+      env.classList.remove('instant');
+      env.disabled = false;
+      $('#envHint').classList.remove('waiting');
       sheet.classList.remove('unfold');
       sheet.hidden = true;
       end.hidden = true;
       typed.replaceChildren();
-      sealUp(my);
-    }
-
-    /** The letter gets sealed first: the flap closes and the wax seal stamps on.
-        Only then can she tap to open it. */
-    async function sealUp(my) {
-      env.disabled = true;
-      $('#envHint').classList.add('waiting');
-      env.classList.add('open', 'unsealed');           // starts with the flap open, no seal
-      await wait(SEAL.wait);                           // (while the screen fades in)
-      if (my !== run) return;
-      env.classList.remove('open');                    // flap folds down
-      A.sfx.play('open');
-      await wait(SEAL.close);
-      if (my !== run) return;
-      env.classList.remove('unsealed');                // the seal is pressed on
-      env.classList.add('stamping');
-      A.sfx.play('seal');
-      await wait(SEAL.stamp);
-      if (my !== run) return;
-      env.classList.remove('stamping');
-      env.disabled = false;
-      $('#envHint').classList.remove('waiting');
     }
 
     /** Open the envelope, then start typing. */

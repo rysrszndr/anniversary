@@ -163,7 +163,22 @@ window.CONTENT = {
      Blank for now: she presses and holds to reveal, and sees this text.  */
   spicy: {
     warning: "18+ only. For your eyes only, {nickname}.",
-    placeholder: "[Spicy corner coming soon]",
+    /* After the press-and-hold, a pop-up asks her to be alone first: */
+    alone: {
+      title: "Wait… are you alone?",
+      text: "Only scratch these when it's just you, {nickname}. Trust me. 🥵",
+      ok: "I'm alone, let me see",
+      later: "Not now",
+    },
+    /* Then: photos she rubs with her finger to uncover (scratch-to-reveal).
+       Placeholder files are in place: replace photos/spicy-photo1.jpg and
+       photos/spicy-photo2.jpg with the real ones (same names), or add more.
+       caption = shown under the photo once it is uncovered (optional).     */
+    scratchHint: "Rub each photo to uncover it.",
+    photos: [
+      { src: "photos/spicy-photo1.jpg", caption: "[Caption for spicy photo 1]" },
+      { src: "photos/spicy-photo2.jpg", caption: "[Caption for spicy photo 2]" },
+    ],
     /* Music for the spicy corner only. Opening the corner pauses our songs
        and plays a random one of these; going back to the hub brings our
        song back exactly where it stopped. Same fields as songs above.

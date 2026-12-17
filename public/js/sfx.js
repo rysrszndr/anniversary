@@ -8,13 +8,14 @@
      • bell    : music-box / celesta notes (chimes, sparkles, celebrations)
      • kalimba : a soft thumb-piano pluck (keypad, right answers)
      • felt    : a muffled felt-piano note (taps, gentle "nope")
-     • paper   : real-sounding paper: crinkles, slides and unfolding
+     • paper   : paper swoops (a sheet swishing through the air), slides,
+                 unfolding, and scratching
      • breath  : airy swishes (page turns, breeze)
    Notes come from a pentatonic scale, so random notes always sound nice.
 
    Sounds you can play:
      tap, key, chime, error, shutter, whoosh, pop, sparkle, flip, paper,
-     correct, wrong, thud, rise, reveal, type, fanfare, lid (jar),
+     correct, wrong, thud, rise, reveal, type, fanfare, lid (jar), scratch,
      and for the letter: seal, open, slide, unfold
 
    ✏️ Overall loudness: VOLUME.   Room echo: ECHO (0 = dry, 0.5 = big hall).
@@ -198,6 +199,36 @@
     src.stop(t + dur + 0.05);
   }
 
+  /**
+   * Paper swoop: a sheet of paper swishing through the air ("fwoosh").
+   * The filter sweeps up to `peak` and back down, and the sound moves a
+   * little from left to right, so it feels like something passing by.
+   */
+  function swoop(dur, { at = 0, vol = 0.22, from = 600, peak = 2600, to = 900, q = 1.2, pan = 0.45, echo = 0.35 } = {}) {
+    const t = ctx.currentTime + at;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.Q.value = q;
+    bp.frequency.setValueAtTime(from, t);
+    bp.frequency.exponentialRampToValueAtTime(peak, t + dur * 0.45);
+    bp.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.45);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = src.connect(bp).connect(g);
+    if (pan && ctx.createStereoPanner) {
+      const p = ctx.createStereoPanner();
+      p.pan.setValueAtTime(-pan, t);
+      p.pan.linearRampToValueAtTime(pan, t + dur);
+      node = node.connect(p);
+    }
+    out(node, echo);
+    src.start(t, Math.random() * 1.5);
+    src.stop(t + dur + 0.05);
+  }
+
   /* ---- The sound library. ✏️ Swap notes/instruments here if you like. ---- */
   const SOUNDS = {
     // any button: a soft felt note, slightly different each time
@@ -222,9 +253,15 @@
     // tiny twinkle
     sparkle: () => [N.E6, N.G6, N.C7].forEach((f, i) => bell(f, { at: 0.03 + i * 0.07, vol: 0.035, dur: 0.9 })),
     // a card or photo flipping over
-    flip: () => { breath(0.2, { vol: 0.12, from: 1200, to: 3400, q: 0.9, echo: 0.15 }); crinkle(0.08, { vol: 0.15, density: 90 }); },
-    // a slip of paper
-    paper: () => { crinkle(0.32, { vol: 0.26, density: 70 }); breath(0.3, { vol: 0.1, from: 900, to: 2200, echo: 0.2 }); },
+    flip: () => swoop(0.24, { vol: 0.2, from: 1100, peak: 3600, to: 1700, pan: 0.3, echo: 0.2 }),
+    // a slip of paper flying past
+    paper: () => swoop(0.45, { vol: 0.24, from: 700, peak: 3000, to: 1000 }),
+    // rubbing a scratch card: short, soft scratchy strokes
+    scratch: () => {
+      const t = ctx.currentTime;
+      grain(t, 0.05 + Math.random() * 0.03, 0.1, 2600 + Math.random() * 2400, 0.9, 'bandpass', 0.05);
+      grain(t + 0.025, 0.04, 0.06, 1500 + Math.random() * 1000, 1.2, 'bandpass', 0.05);
+    },
     // right answer: two warm plucks going up
     correct: () => { kalimba(N.G5, { vol: 0.14 }); kalimba(N.C6, { at: 0.11, vol: 0.14, dur: 1.2 }); },
     // wrong answer: a playful little "aww", stepping down
@@ -266,21 +303,17 @@
       grain(t + 0.03, 0.015, 0.2, 2600, 1.5, 'bandpass', 0.2);
       felt(N.C5, { at: 0.02, vol: 0.06, dur: 0.3 });
     },
-    // the flap lifting: paper rustle with a soft body
+    // the flap swinging open: a paper swoop that settles with a soft tick
     open: () => {
-      crinkle(0.5, { vol: 0.3, density: 55, low: 1400, high: 5500 });
-      breath(0.55, { vol: 0.16, from: 400, to: 1400, q: 0.8, echo: 0.3 });
+      swoop(0.42, { vol: 0.28, from: 500, peak: 2400, to: 800 });
+      grain(ctx.currentTime + 0.4, 0.02, 0.06, 2200, 2, 'bandpass', 0.2);
     },
-    // the letter sliding out of the envelope: a long smooth paper slide
-    slide: () => {
-      breath(0.85, { vol: 0.2, from: 1200, to: 3200, q: 0.5, echo: 0.3 });
-      crinkle(0.8, { vol: 0.1, density: 25, low: 2500, high: 7000 });
-    },
-    // the letter unfolding, with a warm chord as it opens
+    // the letter sliding out of the envelope: a longer, smooth swoop
+    slide: () => swoop(0.7, { vol: 0.26, from: 900, peak: 3200, to: 1500, q: 0.9, pan: 0.2 }),
+    // the letter unfolding (swoop + a tiny crackle), with a warm chord
     unfold: () => {
-      crinkle(0.18, { vol: 0.24, density: 80 });
-      crinkle(0.22, { at: 0.22, vol: 0.22, density: 70 });
-      breath(0.4, { at: 0.1, vol: 0.1, from: 800, to: 2600, echo: 0.3 });
+      swoop(0.36, { vol: 0.22, from: 800, peak: 2800, to: 1200, pan: 0.3 });
+      crinkle(0.12, { at: 0.2, vol: 0.07, density: 60 });
       pad([N.C5, N.E5, N.G5], { at: 0.3, vol: 0.025, dur: 2 });
       bell(N.G6, { at: 0.5, vol: 0.03, dur: 1.4 });
     },
