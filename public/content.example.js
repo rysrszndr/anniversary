@@ -151,12 +151,12 @@ window.CONTENT = {
      color: for gerberas only: "pink" or "orange"                        */
   garden: {
     intro: "Tap a bud to make it bloom. Tap the soil to plant a new one. Tap the sky for a breeze.",
-    flowers: [
+    flowers: [   // listed left to right as they stand in the garden
       { type: "sunflower", note: "[Tiny note 1]" },
       { type: "gerbera", color: "pink", note: "[Tiny note 2]" },
-      { type: "sunflower", note: "[Tiny note 3]" },
-      { type: "gerbera", color: "orange", note: "[Tiny note 4]" },
-      { type: "gerbera", color: "pink", note: "[Tiny note 5]" },
+      { type: "gerbera", color: "orange", note: "[Tiny note 3]" },
+      { type: "gerbera", color: "pink", note: "[Tiny note 4]" },
+      { type: "sunflower", note: "[Tiny note 5]" },
     ],
     /* Random notes for flowers she plants herself */
     plantedNotes: ["[Planted note 1]", "[Planted note 2]", "[Planted note 3]", "[Planted note 4]"],
