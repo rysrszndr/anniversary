@@ -72,7 +72,7 @@ anniversary-site/
 | Which screens never scroll (passcode, face check, match card, hub) | `public/js/app.js` | `NO_SCROLL` |
 | Album covers for the songs | `public/covers/` + `public/content.js` | `cover: "covers/song1.jpg"` |
 | Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
-| Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
+| Garden colours, number of background flowers, share of sunflowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `SUNFLOWERS`, `scale(1.35)` |
 | Typing speed of the letter, envelope opening timing | `public/js/letter.js` | `TYPE_MS`, `OPEN` |
 | Jar animation timing (lid off, the folded note rising, floating out and opening, lid back on) | `public/js/jar.js` | `JAR_TIMES` |
 | Spicy corner music | `public/content.js` + `public/audio/spicy1.mp3`… | `spicy.songs` |

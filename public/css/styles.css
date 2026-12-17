@@ -26,7 +26,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; color-scheme: only light; }   /* no forced dark mode */
 html, body { margin: 0; }
 body {
   background: var(--bg);
@@ -1047,7 +1047,7 @@ body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opaci
 .keypad { grid-template-columns: repeat(3, clamp(58px, 9.4dvh, 76px)); row-gap: clamp(8px, 1.7dvh, 14px); }
 .cam-frame { width: min(76vw, 280px, 36dvh); }
 .tile { min-height: clamp(90px, 14.6dvh, 124px); }
-@media (max-height: 760px) {
+@media (max-height: 820px) {
   [data-screen="passcode"] .stack, [data-screen="face"] .stack,
   [data-screen="match"] .stack, [data-screen="hub"] .stack { gap: 10px; }
   .screen[data-screen="passcode"], .screen[data-screen="face"],
@@ -1061,6 +1061,11 @@ body[data-screen="garden"] .ambient, body[data-screen="letter"] .ambient { opaci
   .tile-icon svg { width: 20px; height: 20px; }
   .letter-card { padding: 14px 16px; }
   .letter-icon { width: 44px; height: 44px; }
+}
+@media (max-height: 680px) {   /* very short: a bit tighter still */
+  .screen[data-screen="hub"] .title { font-size: 1.75rem; }
+  .screen[data-screen="hub"] .stack { gap: 6px; }
+  .letter-card { padding: 12px 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
