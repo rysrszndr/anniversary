@@ -71,12 +71,12 @@ anniversary-site/
 | Jar slip colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
 | Garden colours, number of background flowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `scale(1.35)` |
 | Typing speed of the letter, envelope opening timing | `public/js/letter.js` | `TYPE_MS`, `OPEN` |
-| Jar animation timing (unscrew, lift, rise, fly) | `public/js/jar.js` | `JAR_TIMES` |
+| Jar animation timing (lid off, paper rising, unfolding, lid back on) | `public/js/jar.js` | `JAR_TIMES` |
 | Spicy corner music | `public/content.js` + `public/audio/spicy1.mp3`… | `spicy.songs` |
 | Page background (gradient, tiny hearts, grain) | `public/css/styles.css` | `.app-bg` under "Page background" |
 | Garden sway strength | `public/js/garden.js` | `WIND` |
 | How long to hold in the spicy corner | `public/js/spicy.js` | `HOLD_MS` |
-| Spicy scratch-to-reveal photos, captions, the "are you alone?" pop-up | `public/content.js` + `public/photos/spicy-photo1.jpg`, `spicy-photo2.jpg` | `spicy.photos`, `spicy.alone`, `spicy.scratchHint` |
+| Spicy scratch-to-reveal photos (one at a time, then all together), captions, buttons, the "are you alone?" pop-up | `public/content.js` + `public/photos/spicy-photo1.jpg`, `spicy-photo2.jpg` | `spicy.photos`, `spicy.alone`, `spicy.scratchHint`, `scratchNext`, `scratchAll`, `scratchDone` |
 | How hard she has to rub (finger size, how much to uncover) | `public/js/spicy.js` | `BRUSH`, `DONE_AT` |
 | Colours and fonts of the whole site | `public/css/styles.css` | `:root` at the top |
 

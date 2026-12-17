@@ -1,12 +1,14 @@
 /* ==========================================================================
    jar.js: SCREEN 9, the reason jar.
    --------------------------------------------------------------------------
-   Tap the jar (or "Grab another"):
-     1. the lid unscrews and lifts off to the side
+   Tap the jar (or "Grab another"), one smooth chain:
+     1. the lid unscrews (its ridges roll) and lifts off in a soft arc
      2. a folded paper rises out of the pile, up through the neck and out
-     3. it flies to the middle of the screen and unfolds into a card with a
-        reason she hasn't seen yet ("Close" or "Grab another")
-     4. the lid goes back on, and the paper level in the jar drops a little
+     3. that same paper floats to the middle of the screen and unfolds
+        (sideways, then downwards) into the reason card. It is one piece of
+        paper the whole way: the card itself starts folded up exactly where
+        the paper is. "Close" or "Grab another".
+     4. the lid arcs back on, and the paper level in the jar drops a little
    Counter: "14 of 52 grabbed". The jar starts almost full and the paper
    level drops as she grabs. Once all are grabbed it picks random ones.
 
@@ -18,10 +20,10 @@
    ========================================================================== */
 (function (A) {
   'use strict';
-  const { C, $, h, fill, store, replay, burstAt, wait } = A.util;
+  const { C, $, fill, store, burstAt, wait } = A.util;
 
   /* ✏️ How long each step of the grab takes (ms) */
-  const JAR_TIMES = { unscrew: 650, lift: 380, rise: 950, fly: 620 };
+  const JAR_TIMES = { lid: 1100, pullAt: 900, rise: 900, unfold: 1150, lidOn: 650 };
 
   /* ✏️ Paper colours: [paper, fold/edge shade] */
   const PAPERS = [
@@ -75,6 +77,7 @@
     return `<svg viewBox="0 0 260 320" class="jar-svg" aria-hidden="true" focusable="false">
       <defs>
         <clipPath id="jarInner"><path d="${INNER}"/></clipPath>
+        <clipPath id="lidBand"><rect x="87" y="38" width="86" height="26"/></clipPath>
         <filter id="jarBlur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
         <linearGradient id="jarGlass" x1="0" x2="1">
           <stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset=".07" stop-color="#E4EEF2" stop-opacity=".35"/>
@@ -119,12 +122,13 @@
 
       <!-- the slip she pulls out (moved to the top of the pile on each grab) -->
       <g id="jarPull" transform="translate(130 120)">
+        <!-- the same paper as the reason card (cream, pink ruled lines), folded small -->
         <g class="jp-inner">
-          <rect x="-19" y="-6" width="38" height="14" rx="1.6" fill="#6B3A4A" opacity=".2"/>
-          <rect x="-19" y="-7.5" width="38" height="14" rx="1.6" fill="#FFFDF7" stroke="#E6DCCF" stroke-width=".8"/>
-          <rect x="0" y="-7.5" width="19" height="14" fill="#E6DCCF" opacity=".45"/>
-          <path d="M0 -7.5V6.5" stroke="#D9CBB8" stroke-width=".8"/>
-          <path d="M-12 -1.5h8M-12 1.5h6" stroke="#F0B5C8" stroke-width=".8" stroke-linecap="round"/>
+          <rect x="-19" y="-5.5" width="38" height="14" rx="1.2" fill="#6B3A4A" opacity=".2"/>
+          <rect class="jp-paper" x="-19" y="-7" width="38" height="14" rx="1.2" fill="#FFFDF6" stroke="#EAD9CF" stroke-width=".7"/>
+          <path d="M-18 -3.5H18M-18 0H18M-18 3.5H18" stroke="#F6D3DE" stroke-width=".6"/>
+          <rect x="0" y="-7" width="19" height="14" fill="#E9DCD2" opacity=".35"/>
+          <path d="M0 -7V7" stroke="#D9C6BA" stroke-width=".7"/>
         </g>
       </g>
 
@@ -163,7 +167,7 @@
       <!-- metal screw lid (lifts when she taps) -->
       <g class="jar-lid">
         <rect x="86" y="38" width="88" height="26" rx="4" fill="url(#lidMetal)" stroke="#A86A5C" stroke-width="1"/>
-        <path d="M92 40V62M98 40V62M104 40V62M110 40V62M116 40V62M122 40V62M128 40V62M134 40V62M140 40V62M146 40V62M152 40V62M158 40V62M164 40V62M170 40V62" stroke="#A86A5C" stroke-width=".8" opacity=".55"/>
+        <g clip-path="url(#lidBand)"><path class="lid-ridges" d="M92 40V62M98 40V62M104 40V62M110 40V62M116 40V62M122 40V62M128 40V62M134 40V62M140 40V62M146 40V62M152 40V62M158 40V62M164 40V62M170 40V62M176 40V62" stroke="#A86A5C" stroke-width=".8" opacity=".55"/></g>
         <rect x="86" y="58" width="88" height="6" rx="2" fill="#B97A6A" opacity=".55"/>
         <rect x="84" y="31" width="92" height="10" rx="5" fill="url(#lidTop)" stroke="#B97A6A" stroke-width="1"/>
         <rect x="92" y="33" width="40" height="2.5" rx="1.2" fill="#fff" opacity=".7"/>
@@ -180,6 +184,7 @@
     const card = $('#slipCard');
     const again = $('#jarAgain');
     let busy = false;
+    let run = 0;   // bumps when she leaves the screen, so a half-finished grab stops
 
     btn.innerHTML = jarSvg();
     const slips = btn.querySelector('#jarSlips');
@@ -199,14 +204,9 @@
     }
 
     /** Show / hide the reason card in the middle of the screen. */
-    function openCard(idx, all) {
+    function fillCard(idx, all) {
       $('#slipNum').textContent = `Reason #${idx + 1}`;
       $('#slipText').textContent = reasons[idx];
-      overlay.hidden = false;
-      replay(card, 'unfold');
-      card.focus({ preventScroll: true });
-      A.sfx.play('sparkle');
-      burstAt(card, { count: 12, chars: ['♥', '♡', '✦'] });
       if (all) $('#jarCount').textContent = `All ${total} grabbed! Grabbing favourites again ♡`;
     }
     function closeCard(then) {
@@ -219,55 +219,81 @@
       }, 280);
     }
 
+    /**
+     * The paper in the jar becomes the card: the card starts shrunk and
+     * squashed exactly over the folded paper, floats to the middle, then
+     * unfolds sideways (opening the middle fold) and downwards (the quarter
+     * folds). Its writing fades in at the end.
+     */
+    function unfoldFrom(paperRect) {
+      card.classList.add('folded');
+      overlay.classList.add('show');
+      overlay.hidden = false;
+      card.getAnimations().forEach((a) => a.cancel());
+      card.style.transform = 'none';
+      const c = card.getBoundingClientRect();             // where the card will end up
+      card.style.transform = '';
+      if (!c.width || !paperRect.width) { card.classList.remove('folded'); return Promise.resolve(); }
+      const sx = paperRect.width / c.width;
+      const sy = paperRect.height / c.height;
+      const dx = paperRect.left + paperRect.width / 2 - (c.left + c.width / 2);
+      const dy = paperRect.top + paperRect.height / 2 - (c.top + c.height / 2);
+      const anim = card.animate([
+        { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(${sx}, ${sy})`, easing: 'cubic-bezier(.45, 0, .25, 1)' },
+        { transform: `translate(0, 0) rotate(-5deg) scale(${sx * 2.4}, ${sy * 2.4})`, offset: 0.42, easing: 'cubic-bezier(.4, 0, .3, 1)' },
+        { transform: `translate(0, 0) rotate(-2deg) scale(1, ${sy * 2.6})`, offset: 0.66, easing: 'cubic-bezier(.3, 0, .2, 1)' },
+        { transform: 'translate(0, 0) rotate(-1.2deg) scale(1, 1)' },
+      ], { duration: JAR_TIMES.unfold, fill: 'none' });
+      setTimeout(() => A.sfx.play('unfold'), JAR_TIMES.unfold * 0.42);
+      setTimeout(() => card.classList.remove('folded'), JAR_TIMES.unfold * 0.82);
+      return new Promise((res) => { anim.onfinish = res; anim.oncancel = res; });
+    }
+
     /** Pull out one reason (the whole animation, step by step). */
     async function grab() {
       if (busy || !total) return;
       busy = true;
+      const me = ++run;
+      const gone = () => me !== run;                    // she left the screen mid-way
+      btn.classList.add('busy');
       const pool = Array.from(Array(total).keys()).filter((i) => !grabbed.has(i));
       const all = pool.length === 0;
       const idx = all ? Math.floor(Math.random() * total) : pool[Math.floor(Math.random() * pool.length)];
       grabbed.add(idx);
       store.set('jarGrabbed', Array.from(grabbed));
+      fillCard(idx, all);
 
-      // 1. unscrew the lid
-      btn.classList.add('unscrewing');
+      // 1. the lid unscrews and lifts off in an arc (all one CSS animation)
+      btn.classList.remove('lid-closing');
+      btn.classList.add('lid-open');
       A.sfx.play('lid');
-      await wait(JAR_TIMES.unscrew);
-      // 2. lift it off to the side
-      btn.classList.add('lid-off');
-      A.sfx.play('pop');
-      await wait(JAR_TIMES.lift);
-      // 3. a folded paper rises out of the jar
+      setTimeout(() => A.sfx.play('pop'), JAR_TIMES.lid * 0.5);
+      await wait(JAR_TIMES.pullAt);
+      if (gone()) return;
+      // 2. the folded paper rises out of the jar
       btn.classList.add('pulling');
       A.sfx.play('slide');
       await wait(JAR_TIMES.rise);
-      // 4. it flies to the middle of the screen…
-      const r = pullInner.getBoundingClientRect();
-      const flyer = h('span', { class: 'slip-flyer', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` });
-      document.body.append(flyer);
-      btn.classList.remove('pulling');
-      paintJar();                                      // one slip less in the jar
-      overlay.classList.add('show');                   // backdrop fades in
-      overlay.hidden = false;
-      card.style.visibility = 'hidden';
-      const dx = window.innerWidth / 2 - (r.left + r.width / 2);
-      const dy = window.innerHeight / 2 - (r.top + r.height / 2);
-      const anim = flyer.animate([
-        { transform: 'translate(0, 0) rotate(8deg) scale(1)' },
-        { transform: `translate(${dx * 0.6}px, ${dy * 0.45}px) rotate(-14deg) scale(2.4)`, offset: 0.6 },
-        { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(3.4)` },
-      ], { duration: JAR_TIMES.fly, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+      if (gone()) return;
+      // 3. the card takes the paper's place and unfolds in the middle
+      const paperRect = pull.querySelector('.jp-paper').getBoundingClientRect();
+      const opened = unfoldFrom(paperRect);
+      btn.classList.remove('pulling');                  // the jar's paper hides as the card covers it
+      paintJar();                                       // one slip less in the jar
       A.sfx.play('paper');
-      await new Promise((res) => { anim.onfinish = res; setTimeout(res, JAR_TIMES.fly + 200); });
-      // …and unfolds into the card
-      flyer.remove();
-      card.style.visibility = '';
-      A.sfx.play('unfold');
-      openCard(idx, all);
-      // 5. the lid goes back on
-      btn.classList.remove('lid-off');
-      await wait(380);
-      btn.classList.remove('unscrewing');
+      // 4. meanwhile the lid arcs back on
+      await wait(250);
+      if (gone()) return;
+      btn.classList.remove('lid-open');
+      btn.classList.add('lid-closing');
+      setTimeout(() => A.sfx.play('lid'), JAR_TIMES.lidOn * 0.8);
+      await opened;
+      if (gone()) return;
+      card.focus({ preventScroll: true });
+      A.sfx.play('sparkle');
+      burstAt(card, { count: 12, chars: ['♥', '♡', '✦'] });
+      await wait(Math.max(0, JAR_TIMES.lidOn - JAR_TIMES.unfold + 250));
+      btn.classList.remove('lid-closing', 'busy');
       busy = false;
     }
 
@@ -278,7 +304,16 @@
     overlay.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
     paintJar();
     return {
-      hide() { overlay.hidden = true; overlay.classList.remove('closing', 'show'); },
+      hide() {
+        run++;                                          // stop a grab in progress
+        busy = false;
+        overlay.hidden = true;
+        overlay.classList.remove('closing', 'show');
+        card.classList.remove('folded');
+        card.getAnimations().forEach((a) => a.cancel());
+        btn.classList.remove('busy', 'lid-open', 'lid-closing', 'pulling');
+        paintJar();
+      },
     };
   };
 })(window.Anniv = window.Anniv || {});

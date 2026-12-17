@@ -241,11 +241,14 @@
             <span class="hold-label"><span class="hold-emoji" aria-hidden="true">🥵</span>Press and hold<br>to reveal</span>
           </button>
         </div>
-        <!-- Shows after the press-and-hold: scratch-to-reveal photos.
-             ✏️ Photos and texts: content.js → spicy.photos / spicy.scratchHint -->
+        <!-- Shows after the press-and-hold: scratch-to-reveal photos, one at a
+             time ("Next"), then all of them together in a grid at the end.
+             ✏️ Photos and texts: content.js → spicy.photos / scratchHint / scratchNext / scratchAll -->
         <div class="spicy-content" id="spicyContent" hidden>
-          <p class="muted spicy-hint"><span aria-hidden="true">🥵</span> <span id="spicyHint"></span></p>
-          <div class="scratch-grid" id="scratchGrid"></div>
+          <p class="muted spicy-hint" id="spicyHintRow"><span aria-hidden="true">🥵</span> <span id="spicyHint"></span></p>
+          <p class="scratch-count" id="scratchCount" aria-live="polite"></p>
+          <div class="scratch-grid one" id="scratchGrid"></div>
+          <div class="scratch-nav"><button type="button" class="btn btn-primary" id="scratchNext" hidden></button></div>
         </div>
       </div>
       <!-- The "only when you're alone" pop-up (✏️ text: content.js → spicy.alone) -->
