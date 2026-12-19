@@ -107,15 +107,10 @@
       end.hidden = true;
       skipBtn.classList.remove('done');
       typed.replaceChildren();
-      sheet.classList.remove('rise', 'unfold');
-      replay(sheet, fromEnvelope ? 'unfold' : 'rise');
-      if (fromEnvelope) setTimeout(() => burstAt(sheet, { count: 18, chars: ['♥', '✦', '♡', '✧'] }), 500);
-      window.scrollTo({ top: 0 });
-      await wait(skipping ? 0 : fromEnvelope ? 1100 : 500);
-      // The whole letter is laid out at once, with the not-yet-typed part
-      // invisible but still taking up its space. So the paper is already its
-      // full length, and the lines wrap where they finally will: nothing moves
-      // while it types.
+      // The whole letter is laid out at once, BEFORE the paper comes out, with
+      // the not-yet-typed part invisible but still taking up its space. So the
+      // paper is already its full length as it unfolds, and the lines wrap where
+      // they finally will: nothing grows or moves while it types.
       const parts = blocks.map((b) => {
         const shown = document.createTextNode('');
         const rest = h('span', { class: 'l-rest' }, b.text);
@@ -123,6 +118,11 @@
         typed.append(p);
         return { b, p, shown, rest: rest.firstChild };
       });
+      sheet.classList.remove('rise', 'unfold');
+      replay(sheet, fromEnvelope ? 'unfold' : 'rise');
+      if (fromEnvelope) setTimeout(() => burstAt(sheet, { count: 18, chars: ['♥', '✦', '♡', '✧'] }), 500);
+      window.scrollTo({ top: 0 });
+      await wait(skipping ? 0 : fromEnvelope ? 1100 : 500);
       const showAll = () => parts.forEach((x) => { x.shown.data = x.b.text; x.rest.data = ''; });
       for (const x of parts) {
         if (my !== run) return;

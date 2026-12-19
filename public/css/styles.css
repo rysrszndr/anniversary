@@ -232,6 +232,13 @@ html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: non
 .music-pill.playing .pill-cover { animation: spin 5s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .pill-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Scrolling titles (js: util.js → marquee): a title too long for its space
+   slides slowly to the left, waits, and slides back. ✏️ speed: MARQUEE_SPEED */
+.mq { display: block; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+.mq-inner { display: inline-block; }
+.mq.mq-on { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); }
+.mq.mq-on .mq-inner { padding-right: 14px; animation: mqSlide var(--mq-dur, 8s) ease-in-out infinite; }
+@keyframes mqSlide { 0%, 18% { transform: translateX(0); } 50%, 68% { transform: translateX(var(--mq-dist, 0)); } 100% { transform: translateX(0); } }
 
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; flex: none; }
 .eq i { width: 3px; height: 30%; background: var(--accent); border-radius: 2px; }
@@ -417,11 +424,11 @@ html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: non
 /* Back: why this song */
 .sc-back {
   transform: rotateY(180deg); display: grid; align-content: center; justify-items: center; gap: 8px;
-  padding: 16px 14px; text-align: center; overflow: auto;
+  padding: 16px 14px; text-align: center; overflow: hidden;
   background: repeating-linear-gradient(transparent 0 23px, #F6D3DE 23px 24px), #FFFDF6;
 }
 .sc-back-title { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.sc-reason { font-family: var(--display); font-style: italic; font-size: 1.02rem; line-height: 1.35; color: var(--text); }
+.sc-reason { font-family: var(--display); font-style: italic; font-size: 1.02rem; line-height: 1.35; color: var(--text); }   /* shrinks to fit (songs.js → fitBack) */
 .sc-hint { font-size: .7rem; color: var(--muted); }
 /* The ▶ button (top-right) and the optional link (back, bottom-right) */
 .sc-play {
@@ -432,6 +439,9 @@ html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: non
 .sc-play svg { width: 18px; height: 18px; }
 .sc-play:active { transform: scale(.9); }
 .song-card.playing .sc-play { background: var(--accent); color: #fff; }
+/* flipped = reading the back: the ▶ steps aside so it doesn't cover the text */
+.sc-play { transition: transform .25s var(--spring), background .25s, color .25s, opacity .3s; }
+.song-card.flipped .sc-play { opacity: 0; pointer-events: none; }
 .song-card.current .sc-face { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent), 0 16px 30px -18px rgba(58, 26, 40, .7); }
 .sc-link {
   position: absolute; bottom: 8px; right: 8px; z-index: 3; width: 44px; height: 44px; border-radius: 50%;
@@ -592,12 +602,12 @@ html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: non
 
 /* The little note bubble above a flower */
 .garden-note {
-  position: absolute; z-index: 3; transform: translate(-50%, -100%); width: max-content; max-width: 62%;
+  position: absolute; z-index: 3; transform: translate(-50%, -100%); width: max-content; max-width: min(82%, 300px);
   padding: 10px 14px; border-radius: 16px; background: #fff; color: var(--text);
   font-family: var(--display); font-style: italic; font-size: 1rem; line-height: 1.35; text-align: center;
   box-shadow: var(--shadow); pointer-events: none;
 }
-.garden-note::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
+.garden-note::after { content: ''; position: absolute; left: var(--arrow, 50%); bottom: -7px; width: 14px; height: 14px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
 .garden-note.pop { animation: notePop .45s var(--spring) both; }
 @keyframes notePop { from { opacity: 0; transform: translate(-50%, -85%) scale(.85); } }
 .garden.celebrate { animation: glow 1.6s ease 2; }
@@ -686,7 +696,7 @@ html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: non
 .slip-card:focus { outline: none; }
 .slip-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 .slip-actions .btn { min-width: 120px; }
-.slip-num { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.slip-num { display: block; font-size: 1.75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
 .slip-text { margin: 0; font-family: var(--display); font-style: italic; font-size: 1.3rem; line-height: 30px; }
 
 /* ---- Room pop-up: what's inside (js: app.js → intro) ---- */
@@ -731,7 +741,11 @@ html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: non
    .opening → wiggle + seal pops off   .open → flap swings up
    .out     → letter slides out        .envelope-stage.leaving → envelope sinks, letter grows
    then the sheet below plays .unfold. */
-.envelope-stage { display: grid; justify-items: center; gap: 18px; padding-top: 8vh; }
+/* Before opening, the envelope sits in the middle of the screen (the screen's
+   own padding is 20px + 32px; the extra bottom padding lifts it a touch). */
+.envelope-stage { display: grid; justify-items: center; align-content: center; gap: 18px;
+  min-height: calc(100dvh - 52px - env(safe-area-inset-bottom)); padding-bottom: 4dvh; }
+@media (min-width: 560px) { .envelope-stage { min-height: calc(100dvh - 108px); } }   /* inside the desktop phone frame */
 .envelope-stage > p { transition: opacity .35s ease; }
 .envelope-stage.leaving > p { opacity: 0; }
 .envelope { position: relative; width: 290px; height: 190px; border: 0; padding: 0; background: none; perspective: 900px; }
@@ -802,8 +816,8 @@ html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: non
 @keyframes rise { from { opacity: 0; transform: translateY(50px) scale(.96); } }
 .letter-typed p { margin: 0 0 32px; font-family: var(--display); font-style: italic; font-size: 1.15rem; line-height: 32px; white-space: pre-wrap; }
 .letter-typed .l-greeting { font-weight: 700; font-size: 1.3rem; }
-.letter-typed .l-signoff { margin-bottom: 0; }
-.letter-typed .l-signature { font-weight: 700; font-size: 1.5rem; color: var(--accent); }
+.letter-typed .l-signoff { margin-bottom: 0; text-align: right; }
+.letter-typed .l-signature { font-weight: 700; font-size: 1.5rem; color: var(--accent); text-align: right; }
 .caret { display: inline-block; width: 2px; height: 1.1em; margin-right: -2px; vertical-align: -2px; background: var(--accent); animation: blink .8s steps(1) infinite; }   /* takes no space, so no line ever shifts */
 .l-rest { visibility: hidden; }   /* the part not typed yet: invisible but already in place */
 /* the paper is full-length from the start, so "Show it all" floats at the bottom of the screen while she reads */

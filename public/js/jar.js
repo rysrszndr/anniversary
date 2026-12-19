@@ -209,7 +209,7 @@
 
     /** Show / hide the reason card in the middle of the screen. */
     function fillCard(idx, all) {
-      $('#slipNum').textContent = `I love #${idx + 1}`;   // ✏️ the line above each note
+      $('#slipNum').textContent = `I love`;   // ✏️ the line above each note (add #${idx + 1} for its number)
       $('#slipText').textContent = things[idx];
       if (all) $('#jarCount').textContent = `All ${total} grabbed! Grabbing favourites again ♡`;
     }

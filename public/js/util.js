@@ -150,11 +150,13 @@
     document.body.append(layer);
     setTimeout(() => layer.remove(), 1100);
   }
-  /** Same as burst(), centred on an element. */
+  /** Same as burst(), centred on the part of an element that is on screen
+      (so a long letter's hearts still pop where she can see them). */
   function burstAt(el, opts) {
     if (!el) return;
     const r = el.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, opts);
+    const top = Math.max(r.top, 0), bottom = Math.min(r.bottom, innerHeight);
+    burst(r.left + r.width / 2, bottom > top ? (top + bottom) / 2 : r.top + r.height / 2, opts);
   }
 
   /**
@@ -200,5 +202,36 @@
     setTimeout(() => dot.remove(), 650);
   }, { passive: true });
 
-  A.util = { C, $, $$, fill, pick, store, session, resetAll, reducedMotion, wait, rand, vibrate, replay, toast, h, ICONS, icon, paintIcons, burst, burstAt, stagger, deal };
+  /**
+   * Scrolling title: puts `text` in `el` and, only if it is too long to fit,
+   * slides it slowly left and back so the whole title can be read.
+   * Safe to call often: nothing happens if the text did not change.
+   * ✏️ Speed: MARQUEE_SPEED (pixels per second). Look: .mq in styles.css.
+   */
+  const MARQUEE_SPEED = 28;
+  const marqueeRO = ('ResizeObserver' in window) ? new ResizeObserver((es) => es.forEach((e) => measureMarquee(e.target))) : null;
+  function measureMarquee(el) {
+    const inner = el.firstElementChild;
+    if (!inner) return;
+    el.classList.remove('mq-on');
+    const on = el.clientWidth > 0 && inner.scrollWidth - el.clientWidth > 2;
+    el.classList.toggle('mq-on', on);
+    if (on) {
+      const dist = Math.ceil(inner.scrollWidth - el.clientWidth);   // measured with the end padding
+      el.style.setProperty('--mq-dist', `${-dist}px`);
+      el.style.setProperty('--mq-dur', `${(3 + (dist / MARQUEE_SPEED) * 1.6).toFixed(1)}s`);   // includes a pause at each end
+    }
+  }
+  function marquee(el, text) {
+    text = String(text == null ? '' : text);
+    if (el.dataset.mqText === text && el.firstElementChild) return;
+    el.dataset.mqText = text;
+    el.classList.add('mq');
+    el.replaceChildren(h('span', { class: 'mq-inner' }, text));
+    measureMarquee(el);
+    if (marqueeRO && !el.dataset.mqWatched) { el.dataset.mqWatched = '1'; marqueeRO.observe(el); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => measureMarquee(el));
+  }
+
+  A.util = { C, $, $$, fill, pick, store, session, resetAll, reducedMotion, wait, rand, vibrate, replay, toast, h, ICONS, icon, paintIcons, burst, burstAt, stagger, deal, marquee };
 })(window.Anniv = window.Anniv || {});

@@ -493,19 +493,26 @@
       showNote(fl, text);
     }
 
-    /** Show the note bubble just above a flower head. */
+    /** Show the note bubble just above a flower head. It is measured first and
+        kept fully inside the garden, so long notes are never cut off; its
+        little arrow still points at the flower. Long notes stay longer. */
     function showNote(fl, text) {
       note.textContent = text;
+      note.style.left = '50%';
+      note.style.top = '50%';
+      note.hidden = false;
       const box = wrap.getBoundingClientRect();
       const hb = fl.head.getBoundingClientRect();
-      const left = ((hb.left + hb.width / 2 - box.left) / box.width) * 100;
-      const top = ((hb.top - box.top) / box.height) * 100 - 4;
-      note.style.left = `${Math.min(76, Math.max(24, left))}%`;
-      note.style.top = `${Math.max(2, top)}%`;
-      note.hidden = false;
+      const nw = note.offsetWidth, nh = note.offsetHeight, edge = 10;
+      const fx = hb.left + hb.width / 2 - box.left;                       // the flower, across
+      const cx = Math.min(box.width - edge - nw / 2, Math.max(edge + nw / 2, fx));
+      const bottom = Math.min(box.height - edge, Math.max(edge + nh, hb.top - box.top - 6));
+      note.style.left = `${cx}px`;
+      note.style.top = `${bottom}px`;
+      note.style.setProperty('--arrow', `${Math.min(nw - 18, Math.max(18, fx - (cx - nw / 2)))}px`);
       replay(note, 'pop');
       clearTimeout(noteTimer);
-      noteTimer = setTimeout(() => { note.hidden = true; }, 5000);
+      noteTimer = setTimeout(() => { note.hidden = true; }, Math.min(14000, 4000 + text.length * 55));   // ✏️ how long a note stays
     }
 
     /** Tap on the soil: plant a new flower where she tapped. */
