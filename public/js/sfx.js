@@ -256,12 +256,6 @@
     flip: () => swoop(0.24, { vol: 0.2, from: 1100, peak: 3600, to: 1700, pan: 0.3, echo: 0.2 }),
     // a slip of paper flying past
     paper: () => swoop(0.45, { vol: 0.24, from: 700, peak: 3000, to: 1000 }),
-    // rubbing a scratch card: short, soft scratchy strokes
-    scratch: () => {
-      const t = ctx.currentTime;
-      grain(t, 0.05 + Math.random() * 0.03, 0.1, 2600 + Math.random() * 2400, 0.9, 'bandpass', 0.05);
-      grain(t + 0.025, 0.04, 0.06, 1500 + Math.random() * 1000, 1.2, 'bandpass', 0.05);
-    },
     // right answer: two warm plucks going up
     correct: () => { kalimba(N.G5, { vol: 0.14 }); kalimba(N.C6, { at: 0.11, vol: 0.14, dur: 1.2 }); },
     // wrong answer: a playful little "aww", stepping down
@@ -319,50 +313,12 @@
     },
   };
 
-  /* ---- A warm swell while she presses and holds (spicy corner) ---- */
-  let hold = null;
-  function holdStart() {
-    if (!enabled || !ensure()) return;
-    holdStop();
-    const t = ctx.currentTime;
-    const g = ctx.createGain();
-    const f = ctx.createBiquadFilter();
-    f.type = 'lowpass'; f.Q.value = 2;
-    f.frequency.setValueAtTime(300, t);
-    f.frequency.exponentialRampToValueAtTime(2400, t + 1.3);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.025, t + 0.4);
-    const oscs = [N.A3, N.E4, N.A4].flatMap((fr) => [-6, 6].map((c) => {
-      const o = ctx.createOscillator();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(fr * Math.pow(2, c / 1200), t);
-      o.frequency.exponentialRampToValueAtTime(fr * 1.5 * Math.pow(2, c / 1200), t + 1.3);   // rises a fifth
-      o.connect(f);
-      o.start(t);
-      return o;
-    }));
-    out(f.connect(g), 0.8);
-    hold = { g, oscs };
-  }
-  function holdStop() {
-    if (!hold) return;
-    const t = ctx.currentTime;
-    const gain = hold.g.gain;
-    // freeze the volume where it is right now, then fade it out smoothly
-    if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(t);
-    else { gain.cancelScheduledValues(t); gain.setValueAtTime(0.025, t); }
-    gain.setTargetAtTime(0.0001, t, 0.07);
-    hold.oscs.forEach((o) => o.stop(t + 0.3));
-    hold = null;
-  }
-
   A.sfx = {
     /** Play a sound by name, e.g. A.sfx.play('pop'). Safe to call anytime. */
     play(name) {
       if (!enabled || !SOUNDS[name]) return;
       try { if (ensure()) SOUNDS[name](); } catch (e) { /* audio not available */ }
     },
-    holdStart, holdStop,
     /** Turn sound effects on/off (remembered on her phone). */
     toggle() { enabled = !enabled; store.set('sfxOn', enabled); if (enabled) this.play('tap'); return enabled; },
     get enabled() { return enabled; },

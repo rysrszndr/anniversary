@@ -13,25 +13,13 @@
      A.player.playIndex(2)  play the 3rd song
      A.player.subscribe(fn) get told whenever something changes
      A.player.cover(i)      the album cover for song i (image or placeholder)
-     A.player.enterSpicy()  pause our songs and play the spicy playlist
-     A.player.leaveSpicy()  go back to our songs, where they left off
-
-   Two playlists:
-     main  = content.js → songs        (everywhere)
-     spicy = content.js → spicy.songs  (only inside the spicy corner)
-   When she opens the spicy corner, the current song fades out and a random
-   spicy song starts. When she leaves, our song comes back from the exact
-   spot where it stopped (and only plays on if it was playing before).
    ========================================================================== */
 (function (A) {
   'use strict';
   const { C, fill, toast } = A.util;
 
   const prep = (list) => (list || []).map((s) => Object.assign({}, s, { reason: fill(s.reason || '') }));
-  const LISTS = { main: prep(C.songs), spicy: prep(C.spicy && C.spicy.songs) };
-  let mode = 'main';      // which playlist is active: 'main' or 'spicy'
-  let tracks = LISTS.main;
-  let saved = null;       // where our song was when she entered the spicy corner
+  const tracks = prep(C.songs);
   const audio = new Audio();
   audio.preload = 'none';
 
@@ -46,7 +34,6 @@
   /** The current state, sent to every subscriber. */
   function state() {
     return {
-      mode,
       index,
       track: tracks[index],
       playing: !audio.paused && !audio.ended,
@@ -72,7 +59,7 @@
     if (!('mediaSession' in navigator)) return;
     try {
       const artwork = t.cover ? [{ src: new URL(t.cover, location.href).href, sizes: '512x512' }] : [];
-      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: mode === 'spicy' ? 'Spicy corner' : 'Our songs', artwork });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: 'Our songs', artwork });
       navigator.mediaSession.setActionHandler('previoustrack', () => player.prev());
       navigator.mediaSession.setActionHandler('nexttrack', () => player.next());
       navigator.mediaSession.setActionHandler('play', () => audio.play());
@@ -96,24 +83,6 @@
       audio.volume = v;
       if (v >= 1) clearInterval(fadeId);
     }, 80);
-  }
-  /** Gently lower the volume, then pause. (iPhones ignore volume: it just pauses.) */
-  function fadeOutThen(done) {
-    clearInterval(fadeId);
-    if (audio.paused) { done(); return; }
-    let v = audio.volume;
-    fadeId = setInterval(() => {
-      v = Math.max(0, v - 0.1);
-      audio.volume = v;
-      if (v <= 0) { clearInterval(fadeId); audio.pause(); done(); }
-    }, 40);
-  }
-
-  /** Switch to playlist 'main' or 'spicy' (just the list, nothing plays). */
-  function useList(name) {
-    mode = name;
-    tracks = LISTS[name];
-    player.tracks = tracks;
   }
 
   /** Move to the next (dir = 1) or previous (dir = -1) song that has a file. */
@@ -154,8 +123,8 @@
    * Uses the song's `cover` image from content.js, or a placeholder
    * (coloured square with a little vinyl record) if there is none.
    */
-  function cover(i, cls = '', list = mode) {
-    const t = LISTS[list][i] || {};
+  function cover(i, cls = '') {
+    const t = tracks[i] || {};
     const box = document.createElement('span');
     box.className = `cover ${cls}`;
     box.setAttribute('aria-hidden', 'true');
@@ -179,7 +148,6 @@
 
   const player = {
     tracks,
-    mainTracks: LISTS.main,
     cover,
     subscribe(fn) { subs.add(fn); fn(state()); return () => subs.delete(fn); },
     /** Start the playlist. Must be called inside a tap handler. */
@@ -214,46 +182,6 @@
       if (audio.currentTime > 3) { audio.currentTime = 0; return; } // restart the song first
       step(-1);
     },
-
-    /** Spicy corner opened: fade our song out, play a random spicy song. */
-    enterSpicy() {
-      if (mode === 'spicy') return;
-      saved = {
-        index,
-        time: audio.currentTime || 0,
-        wasPlaying: !audio.paused && !audio.ended,
-        hadSrc: !!audio.getAttribute('src'),
-      };
-      const myTurn = ++switchTurn;
-      fadeOutThen(() => {
-        if (myTurn !== switchTurn) return;          // she already left again
-        useList('spicy');
-        const ok = tracks.map((t, i) => (playable(t) ? i : -1)).filter((i) => i >= 0);
-        if (!ok.length) { audio.removeAttribute('src'); audio.load(); emit(); return; }   // no spicy songs yet: silence
-        started = true;
-        load(ok[Math.floor(Math.random() * ok.length)]);
-        fadeIn();
-        tryPlay();
-      });
-    },
-
-    /** Left the spicy corner: our song comes back where it left off. */
-    leaveSpicy() {
-      if (mode !== 'spicy' && !saved) return;
-      const back = saved;
-      saved = null;
-      const myTurn = ++switchTurn;
-      fadeOutThen(() => {
-        if (myTurn !== switchTurn) return;
-        useList('main');
-        if (!back || !back.hadSrc) { index = back ? back.index : 0; audio.removeAttribute('src'); audio.load(); emit(); return; }
-        load(back.index);
-        // jump to where it stopped once the file is ready
-        audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = back.time; } catch (e) { /* ignore */ } }, { once: true });
-        if (back.wasPlaying) { fadeIn(); tryPlay(); }
-      });
-    },
   };
-  let switchTurn = 0;   // cancels a half-finished switch if she goes in and out quickly
   A.player = player;
 })(window.Anniv = window.Anniv || {});

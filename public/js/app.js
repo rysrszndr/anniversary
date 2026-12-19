@@ -2,8 +2,8 @@
    app.js: starts everything and moves between screens.
    --------------------------------------------------------------------------
    Screen order:
-     1 passcode → 2 face → 3 match → 4 hub → rooms (5–10, any order)
-     → 11 letter (only after all 6 rooms are opened)
+     1 passcode → 2 face → 3 match → 4 hub → rooms (5–9, any order)
+     → 10 letter (only after all 5 rooms are opened)
 
    The address bar shows the screen (#/hub, #/garden, …) so the phone's back
    button works. Add ?reset to the address to forget all progress.
@@ -25,14 +25,13 @@
   $$('[data-bind]').forEach((el) => { el.textContent = fill(pick(el.dataset.bind) || ''); });
   paintIcons();
 
-  /* ✏️ The six rooms on the hub: id (don't change), label, icon, tile colour */
+  /* ✏️ The five rooms on the hub: id (don't change), label, icon, tile colour */
   const ROOMS = [
-    { id: 'songs', label: 'Our songs', icon: 'music', tint: '#F9D9E3' },
+    { id: 'songs', label: 'Our Songs', icon: 'music', tint: '#F9D9E3' },
     { id: 'photos', label: 'Photos', icon: 'photo', tint: '#FFE6D5' },
-    { id: 'quiz', label: 'The quiz', icon: 'quiz', tint: '#EDE0FA' },
-    { id: 'garden', label: 'Our garden', icon: 'flower', tint: '#FFF1C7' },
-    { id: 'jar', label: 'Reason jar', icon: 'jar', tint: '#DDF0E4' },
-    { id: 'spicy', label: 'Spicy corner', icon: 'flame', tint: '#F6CCD5' },
+    { id: 'quiz', label: 'The Quiz', icon: 'quiz', tint: '#EDE0FA' },
+    { id: 'garden', label: 'Our Garden', icon: 'flower', tint: '#FFF1C7' },
+    { id: 'jar', label: 'Things-I-Love Jar', icon: 'jar', tint: '#DDF0E4' },
   ];
   const ROOM_IDS = ROOMS.map((r) => r.id);
 
@@ -174,9 +173,6 @@
     const isRoom = ROOM_IDS.includes(name);
     $('#topbar').hidden = !(isRoom || name === 'hub');
     $('#backBtn').hidden = !isRoom;
-    const dark = name === 'spicy';
-    document.body.classList.toggle('theme-wine', dark);
-    $('meta[name="theme-color"]').content = dark ? '#3A1A28' : '#FFF0F4';
     document.body.dataset.screen = name;
 
     if (isRoom) markOpened(name);
@@ -212,7 +208,7 @@
       return b;
     }));
 
-    // The letter card: locked until all six rooms are opened
+    // The letter card: locked until all five rooms are opened
     const card = $('#letterCard');
     card.addEventListener('click', () => {
       if (allOpened()) { A.sfx.play('chime'); go('letter'); return; }
@@ -258,8 +254,8 @@
   $('#pillTitle').addEventListener('click', () => go('songs'));
   let pillCover = -1;
   player.subscribe((s) => {
-    if (`${s.mode}${s.index}` !== pillCover) {           // tiny round cover in the pill
-      pillCover = `${s.mode}${s.index}`;
+    if (s.index !== pillCover) {           // tiny round cover in the pill
+      pillCover = s.index;
       $('#pillCover').replaceChildren(player.cover(s.index));
     }
     const btn = $('#pillToggle');
@@ -317,7 +313,6 @@
   hooks.quiz = A.initQuiz({ onExit: () => go('hub') });
   hooks.garden = A.initGarden();
   hooks.jar = A.initJar();
-  hooks.spicy = A.initSpicy();
   hooks.letter = A.initLetter({ onHub: () => go('hub') });
 
   /* ---- Soft floating hearts in the background of every screen ---- */
