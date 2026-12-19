@@ -41,6 +41,9 @@
   /** Route the music through the limiter. Runs once, inside a tap. */
   function setUpLimiter() {
     if (lim || !LIMITER.on) return;
+    // Opened by double-clicking index.html (file://): the browser would mute
+    // music that goes through the limiter, so play it plainly there.
+    if (location.protocol === 'file:') return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) { LIMITER.on = false; return; }
     try {
@@ -174,9 +177,11 @@
   audio.addEventListener('ended', () => player.next());  // playlist loops
   audio.addEventListener('error', () => {
     if (!audio.getAttribute('src')) return;
+    const bad = audio.getAttribute('src');
+    console.warn(`Song not found or can't be played: ${bad} (check the file in public/${bad})`);
     failStreak++;
     if (failStreak < tracks.length) player.next();
-    else { toast('Could not load the songs.'); emit(); }
+    else { toast(`Could not load the songs. Is "${bad}" in the audio folder?`, 7000); emit(); }
   });
   let lastTick = 0;
   audio.addEventListener('timeupdate', () => {
