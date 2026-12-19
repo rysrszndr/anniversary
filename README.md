@@ -4,8 +4,6 @@ A mobile-first, single-page surprise: passcode, a joke face check, a hub of five
 rooms, and a letter that unlocks once every room has been opened. Plain
 HTML, CSS and JavaScript modules. No build step.
 
-Screenshots of every screen (with placeholder content) are in `docs/`.
-
 ---
 
 ## 1. The plan in short
@@ -25,8 +23,7 @@ Screenshots of every screen (with placeholder content) are in `docs/`.
 anniversary-site/
 ├── public/                  ← everything that gets served
 │   ├── index.html           ← all 10 screens
-│   ├── content.example.js   ← template with [placeholders]
-│   ├── content.js           ← YOUR content (git-ignored)
+│   ├── content.js           ← YOUR content (texts, songs, photos, letter)
 │   ├── css/styles.css
 │   ├── js/                  ← every file starts with a comment saying what it does
 │   │   ├── util.js          ← shared helpers, icons, fade-ins, bursts, tap ripple
@@ -36,9 +33,9 @@ anniversary-site/
 │   │   ├── passcode.js  camera.js  songs.js  photos.js  quiz.js
 │   │   ├── garden.js  jar.js  letter.js
 │   │   └── app.js           ← starts everything, moves between screens, hub, room pop-ups
-│   ├── photos/              ← photo1.jpg … photo10.jpg (placeholders: replace them)
-│   ├── audio/               ← song1.mp3 … song5.mp3 (placeholder tunes: replace them)
-│   └── covers/              ← song1.jpg … song5.jpg (placeholder covers: replace them)
+│   ├── photos/              ← the photos (named in content.js → photos)
+│   ├── audio/               ← the songs (named in content.js → songs)
+│   └── covers/              ← the album covers (named in content.js → songs)
 ├── netlify/functions/
 │   ├── photo.mjs            ← POST /api/photo  (saves the face-check photo)
 │   └── photos.mjs           ← GET  /api/photos (your private gallery)
@@ -87,27 +84,23 @@ Lines marked ✏️ in the code are the ones meant for editing.
 
 ## 3. Add your content
 
-1. Open `public/content.js` (if it doesn't exist, copy `public/content.example.js` to it).
+1. Open `public/content.js`.
 2. Replace every `[placeholder]`. You can write `{nickname}` or `{creator}` in any text.
-3. **Pictures and songs: just replace the placeholder files.** Every slot already has a
-   placeholder file that says its own name, and `content.js` already points to it.
-   Drop in your real file with the **same name** and it shows up:
+3. **Pictures and songs:** put the file in `public/photos/`, `public/audio/` or `public/covers/`
+   and add (or change) its line in `content.js`, e.g. `src: "photos/beach.png"`.
 
-   | Replace | With | Tip |
+   | Folder | What | Tip |
    |---|---|---|
-   | `public/photos/photo1.jpg` … `photo10.jpg` | your photos | portrait fits best; about 1200px on the long side loads fast |
-   | `public/covers/song1.jpg` … `song5.jpg` | album covers | square, about 500×500 |
-   | `public/audio/song1.mp3` … `song5.mp3` | the songs | mp3 (or change the path to `.m4a`) |
+   | `public/photos/` | your photos | portrait fits best; about 1200px on the long side loads fast |
+   | `public/covers/` | album covers | square, about 500×500 |
+   | `public/audio/` | the songs | mp3 (or m4a) |
 
-   Keep the names lowercase and the extension the same (`.jpg`, not `.jpeg` or `.JPG`), or change
-   the path in `content.js` to match your file (e.g. `src: "photos/beach.jpg"`).
+   The name in `content.js` must match the file exactly (same letters, same `.png` / `.jpg`).
    A missing or misspelled file just shows a coloured square or drawn record instead of a broken image.
    More or fewer photos/songs: add or remove lines in `content.js`.
    Spotify, YouTube and Apple Music links **cannot** play in the background player. Put those in
    `link` instead; that adds a small "open" button on the back of the song's card.
 
-   ⚠️ **Make the GitHub repo private before you put real photos or songs in it.** They are committed
-   to git so the hosted site can show them.
 5. **Passcode:** `passcode: "MMDDYY"`, for example `"031424"` for 14 March 2024.
 
 ## 4. Preview on your computer
