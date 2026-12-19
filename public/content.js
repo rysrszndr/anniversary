@@ -187,7 +187,7 @@ window.CONTENT = {
       "how your lips look", "how you dress and style yourself", "how generous you are", "how loyal you are to me", "how you accepted me despite my flaws",
       "how you always make me feel appreciated", "how you always make me feel special and important", "how you always make me feel like the luckiest guy in the world", "how you always remember the little things about me", "how you worry about me",
       "how you tease me when you're 🫢", "how you keep going kahit pagod", "how safe I feel with you", "how you make my bad days lighter", "how you make me laugh",
-      "how you make me miss you in the best and worst way", "when we do nothing together", "when we say nothing together in video calls", "that you waited 566 days", "that you choose us every day",
+      "how you make me miss you in the best and worst way", "when we do nothing together", "when we say nothing together in video calls", "that you waited 566 days for this moment", "that you choose us every day",
       "the future we're building", "who you are and who you're becoming", "you on your best days", "you even more on your hardest days", "you, simply because you are you",
       "how you say good morning and good night to me every day", "how you get shy/kilig when I compliment you", "how you fall asleep while we're chatting", "how warm your hugs feel",
       "how you hold my hand", "how you sing when you think no one is listening", "how you get excited about little things", "how you laugh at my corny jokes", "how you call me \"mahal\" and \"bebi\"",
