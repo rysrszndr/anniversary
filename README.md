@@ -74,6 +74,7 @@ anniversary-site/
 | Jar note colours, size, how full it is | `public/js/jar.js` | `PAPERS`, `SLIP`, `FULL_TOP` |
 | The jar's label ("I love") and the line above each note ("I love #3") | `public/js/jar.js` | `>I love</text>`, `` `I love #${idx + 1}` `` |
 | Garden colours, number of background flowers, share of sunflowers, bud size | `public/js/garden.js` | `COLORS`, `BG_FLOWERS`, `SUNFLOWERS`, `scale(1.35)` |
+| Music volume limiter (loud songs are held back so no song blasts; quiet ones play as they are) | `public/js/player.js` | `LIMITER` (`on: false` turns it off, `threshold` sets how loud it may get) |
 | Typing speed of the letter, envelope opening timing | `public/js/letter.js` | `TYPE_MS`, `OPEN` |
 | Jar animation timing (lid off, the folded note rising, floating out and opening, lid back on) | `public/js/jar.js` | `JAR_TIMES` |
 | Page background (gradient, tiny hearts, grain) | `public/css/styles.css` | `.app-bg` under "Page background" |
