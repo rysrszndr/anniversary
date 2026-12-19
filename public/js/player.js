@@ -18,6 +18,10 @@
    mastered much louder than the others, or a loud chorus, is pulled down to
    a comfortable level instead of blasting. Quiet parts are left alone.
    ✏️ Settings: LIMITER below (on: false turns it off).
+
+   Fades: pausing fades the song out before it stops, playing fades it back
+   in, and changing songs fades one out and the next one in.
+   ✏️ How long each fade takes: FADE below.
    ========================================================================== */
 (function (A) {
   'use strict';
@@ -58,11 +62,18 @@
       // which would make quiet songs LOUDER. `out` takes that boost back off.
       const out = ctx.createGain();
       out.gain.value = 0.45;   // close estimate until it is measured exactly
+      // `fader` does the fade-in / fade-out (works on iPhones too, which
+      // ignore the normal volume setting)
+      const fader = ctx.createGain();
+      fader.gain.value = audio.volume;
+      audio.volume = 1;
       ctx.createMediaElementSource(audio).connect(comp);
       comp.connect(out);
-      out.connect(ctx.destination);
-      lim = { ctx, comp, out };
+      out.connect(fader);
+      fader.connect(ctx.destination);
+      lim = { ctx, comp, out, fader };
       player.limiter = out;
+      player.fader = fader;
       measureBoost().then((g) => { if (g) out.gain.value = 1 / g; }).catch(() => {});
     } catch (e) { LIMITER.on = false; }   // not supported: plain playback, no limiter
   }
@@ -106,7 +117,7 @@
     return {
       index,
       track: tracks[index],
-      playing: !audio.paused && !audio.ended,
+      playing: !audio.paused && !audio.ended && !pausing,
       progress: audio.duration ? audio.currentTime / audio.duration : 0,
       started,
     };
@@ -132,8 +143,8 @@
       navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || '', album: 'Our songs', artwork });
       navigator.mediaSession.setActionHandler('previoustrack', () => player.prev());
       navigator.mediaSession.setActionHandler('nexttrack', () => player.next());
-      navigator.mediaSession.setActionHandler('play', () => audio.play());
-      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+      navigator.mediaSession.setActionHandler('play', () => { if (audio.paused || pausing) player.toggle(); });
+      navigator.mediaSession.setActionHandler('pause', () => player.pause());
     } catch (e) { /* not supported */ }
   }
 
@@ -144,17 +155,44 @@
     if (p && p.catch) p.catch(() => emit());
   }
 
-  /** Gently raise the volume when the music starts. */
-  let fadeId = 0;
-  function fadeIn() {
+  /* ✏️ Fade lengths in milliseconds: when she pauses, when she presses play,
+     when the song changes (out, then in), and the very first song.        */
+  const FADE = { pause: 700, play: 900, change: 350, start: 1600 };
+  let fadeId = 0, fadeEnd = 0;
+  let pausing = false;     // fading out before a pause
+  let switching = false;   // fading out before the next song
+  /** The fade level right now (0 = silent, 1 = full). */
+  const level = () => (lim ? lim.fader.gain.value : audio.volume);
+  /** Fade the music to `target` over `ms`, then run `done`. A new fade cancels the old one. */
+  function fadeTo(target, ms, done) {
     clearInterval(fadeId);
-    audio.volume = 0;
-    let v = 0;
-    fadeId = setInterval(() => {
-      v = Math.min(1, v + 0.05);
-      audio.volume = v;
-      if (v >= 1) clearInterval(fadeId);
-    }, 80);
+    clearTimeout(fadeEnd);
+    const from = level();
+    if (lim) {
+      const g = lim.fader.gain, t = lim.ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(from, t);
+      if (ms > 0 && !document.hidden) g.linearRampToValueAtTime(target, t + ms / 1000);
+      else g.setValueAtTime(target, t);
+    } else if (!(ms > 0) || document.hidden) {
+      audio.volume = target;
+    } else {
+      const t0 = performance.now();
+      fadeId = setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        audio.volume = from + (target - from) * k;
+        if (k >= 1) clearInterval(fadeId);
+      }, 30);
+    }
+    if (done) fadeEnd = setTimeout(done, document.hidden ? 0 : ms);   // in the background, no waiting
+  }
+  /** Start the current song from silence and fade it in. */
+  function playIn(ms) {
+    pausing = false;
+    if (audio.paused) fadeTo(0, 0);
+    tryPlay();
+    fadeTo(1, ms);
+    emit();
   }
 
   /** Move to the next (dir = 1) or previous (dir = -1) song that has a file. */
@@ -163,8 +201,15 @@
     for (let n = 1; n <= tracks.length; n++) {
       const i = (index + dir * n + tracks.length * n) % tracks.length;
       if (playable(tracks[i])) {
-        load(i);
-        if (started) tryPlay();
+        const audible = !audio.paused && !pausing && !switching;
+        if (audible && started) {                      // fade this one out, then the next one in
+          switching = true;
+          fadeTo(0, FADE.change, () => { switching = false; load(i); playIn(FADE.play); });
+        } else {
+          switching = false;
+          load(i);
+          if (started) playIn(FADE.play);
+        }
         return;
       }
     }
@@ -231,16 +276,21 @@
       const first = tracks.findIndex(playable);
       if (first === -1) { emit(); return; }
       load(first);
-      fadeIn();
-      tryPlay();
+      playIn(FADE.start);
     },
     /** Play song i (or pause/resume it if it is already the current one). */
     playIndex(i) {
       started = true;
       if (i === index && audio.getAttribute('src')) { player.toggle(); return; }
-      if (!load(i)) { toast('No audio file for this song yet.'); return; }
-      audio.volume = 1;
-      tryPlay();
+      if (!playable(tracks[i])) { load(i); toast('No audio file for this song yet.'); return; }
+      if (!audio.paused && !pausing) {                 // another song is playing: fade it out first
+        switching = true;
+        fadeTo(0, FADE.change, () => { switching = false; load(i); playIn(FADE.play); });
+        return;
+      }
+      switching = false;
+      load(i);
+      playIn(FADE.play);
     },
     toggle() {
       started = true;
@@ -249,7 +299,15 @@
         if (i === -1) { toast('Add audio files in content.js to hear the songs.'); return; }
         load(i);
       }
-      if (audio.paused) tryPlay(); else audio.pause();
+      if (audio.paused || pausing) playIn(FADE.play);   // play (or change its mind mid-fade)
+      else player.pause();
+    },
+    /** Fade out, then pause. */
+    pause() {
+      if (audio.paused || pausing) return;
+      pausing = true;
+      emit();
+      fadeTo(0, FADE.pause, () => { pausing = false; audio.pause(); });
     },
     next() { step(1); },
     prev() {

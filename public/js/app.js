@@ -262,7 +262,7 @@
     btn.replaceChildren(icon(s.playing ? 'pause' : 'play'));
     btn.setAttribute('aria-label', s.playing ? 'Pause music' : 'Play music');
     $('#musicPill').classList.toggle('playing', s.playing);
-    $('#pillText').textContent = s.track ? s.track.title : 'Music';
+    A.util.marquee($('#pillText'), s.track ? s.track.title : 'Music');
   });
   /** Sound effects on/off button. */
   function paintSfx() {

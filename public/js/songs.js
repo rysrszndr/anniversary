@@ -23,6 +23,23 @@
     const list = $('#tracks');
 
     /** Build one flip card. */
+    /** The back of a card never scrolls: a long reason gets smaller
+        letters until it fits the card (✏️ smallest size: MIN_REASON_REM). */
+    const MIN_REASON_REM = 0.68;
+    function fitBack(back) {
+      const reason = back.querySelector('.sc-reason');
+      const hint = back.querySelector('.sc-hint');
+      hint.hidden = false;
+      let rem = 1.02;
+      reason.style.fontSize = `${rem}rem`;
+      while (back.scrollHeight > back.clientHeight + 1 && rem > MIN_REASON_REM) {
+        rem -= 0.04;
+        reason.style.fontSize = `${rem.toFixed(2)}rem`;
+      }
+      if (back.scrollHeight > back.clientHeight + 1) hint.hidden = true;   // last resort: drop "tap to flip back"
+    }
+    window.addEventListener('resize', () => list.querySelectorAll('.song-card.flipped .sc-back').forEach(fitBack));
+
     const cards = player.tracks.map((t, i) => {
       const by = t.artist ? ` by ${t.artist}` : '';
 
@@ -49,6 +66,7 @@
         'aria-label': `${t.title}${by}. Tap to read why.`,
         onclick: () => {
           const flipped = li.classList.toggle('flipped');
+          if (flipped) fitBack(back);
           A.sfx.play('flip');
           flip.setAttribute('aria-pressed', String(flipped));
           flip.setAttribute('aria-label', flipped ? `Why: ${t.reason || ''}. Tap to flip back.` : `${t.title}${by}. Tap to read why.`);
@@ -73,6 +91,8 @@
       return { li, play, title: t.title, by };
     });
     list.replaceChildren(...cards.map((c) => c.li));
+    // Long titles on the covers slide left and back so they can be read whole
+    list.querySelectorAll('.sc-title, .sc-artist').forEach((el) => A.util.marquee(el, el.textContent));
 
     $('#npPrev').addEventListener('click', () => player.prev());
     $('#npNext').addEventListener('click', () => player.next());
@@ -93,8 +113,8 @@
         c.play.replaceChildren(icon(isPlaying ? 'pause' : 'play'));
         c.play.setAttribute('aria-label', `${isPlaying ? 'Pause' : 'Play'} ${c.title}${c.by}`);
       });
-      $('#npTitle').textContent = s.track && s.started ? s.track.title : 'Nothing playing yet';
-      $('#npArtist').textContent = s.track && s.started ? (s.track.artist || '') : 'Tap ▶ to play';
+      A.util.marquee($('#npTitle'), s.track && s.started ? s.track.title : 'Nothing playing yet');
+      A.util.marquee($('#npArtist'), s.track && s.started ? (s.track.artist || '') : 'Tap ▶ to play');
       $('#npProgress').style.width = `${s.progress * 100}%`;
       $('#nowPlaying').classList.toggle('is-playing', s.playing);
       const playBtn = $('#npPlay');
