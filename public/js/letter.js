@@ -1,5 +1,5 @@
 /* ==========================================================================
-   letter.js: SCREEN 11, the letter (unlocked after all 6 rooms).
+   letter.js: SCREEN 10, the letter (unlocked after all 5 rooms).
    --------------------------------------------------------------------------
    Tap the envelope → it wiggles, the heart seal pops off, the flap swings
    open, the letter slides out, the envelope sinks away and the letter
@@ -10,7 +10,7 @@
    ✏️ The letter text is in content.js → letter.
    ✏️ Typing speed: TYPE_MS (per letter) and the pauses after . , below.
    ✏️ Opening animation: the timings are in OPEN (milliseconds); the moves
-      themselves are in styles.css, "11. The letter".
+      themselves are in styles.css, "10. The letter".
    ========================================================================== */
 (function (A) {
   'use strict';

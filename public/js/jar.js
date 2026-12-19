@@ -1,5 +1,5 @@
 /* ==========================================================================
-   jar.js: SCREEN 9, the reason jar.
+   jar.js: SCREEN 9, the things-I-love jar.
    --------------------------------------------------------------------------
    Tap the jar (or "Grab another"), one smooth chain:
      1. the lid unscrews (its ridges roll) and lifts off in a soft arc
@@ -11,7 +11,7 @@
    Counter: "14 of 52 grabbed". The jar starts almost full and the paper
    level drops as she grabs. Once all are grabbed it picks random ones.
 
-   ✏️ The reasons are in content.js → jar.reasons.
+   ✏️ The notes are in content.js → jar.things.
    ✏️ Animation timings: JAR_TIMES (milliseconds).
    ✏️ Look & feel you can tweak here: PAPERS (slip colours), FULL_TOP (how
       high the slips reach when full), SLIP sizes, and the lid/ribbon
@@ -164,7 +164,7 @@
       <g transform="translate(78 124) rotate(-8)">
         <path d="M0 6L10 0H66V34H10L0 28Z" fill="url(#kraft)" stroke="#B8946A" stroke-width="1"/>
         <circle cx="9" cy="17" r="2.6" fill="#F4ECE0" stroke="#B8946A" stroke-width=".8"/>
-        <text x="40" y="22" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-weight="700" font-size="13" fill="#7A3A4C">reasons</text>
+        <text x="40" y="22" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-weight="700" font-size="13" fill="#7A3A4C">I love</text>
         <path d="M58 9.5c1.2-1.6 3.6-.8 3.2 1.1-.3 1.4-2.2 2.6-3.2 3.2-1-.6-2.9-1.8-3.2-3.2-.4-1.9 2-2.7 3.2-1.1z" fill="#D93C74"/>
       </g>
 
@@ -180,8 +180,8 @@
   }
 
   A.initJar = function () {
-    const reasons = ((C.jar && C.jar.reasons) || []).map(fill);
-    const total = reasons.length;
+    const things = ((C.jar && (C.jar.things || C.jar.reasons)) || []).map(fill);
+    const total = things.length;
     const grabbed = new Set(store.get('jarGrabbed', []).filter((i) => i < total)); // numbers already seen
     const btn = $('#jarBtn');
     const overlay = $('#slipOverlay');
@@ -195,7 +195,7 @@
     const pull = btn.querySelector('#jarPull');
     const pullInner = pull.querySelector('.jp-inner');
 
-    /** Refill the paper to match how many reasons are left, and the counter. */
+    /** Refill the paper to match how many notes are left, and the counter. */
     function paintJar() {
       const left = total - grabbed.size;
       const fraction = left <= 0 ? 0 : Math.max(0.07, left / Math.max(1, total));
@@ -209,8 +209,8 @@
 
     /** Show / hide the reason card in the middle of the screen. */
     function fillCard(idx, all) {
-      $('#slipNum').textContent = `Reason #${idx + 1}`;
-      $('#slipText').textContent = reasons[idx];
+      $('#slipNum').textContent = `I love #${idx + 1}`;   // ✏️ the line above each note
+      $('#slipText').textContent = things[idx];
       if (all) $('#jarCount').textContent = `All ${total} grabbed! Grabbing favourites again ♡`;
     }
     function closeCard(then) {

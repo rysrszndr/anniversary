@@ -31,7 +31,6 @@
   <script defer src="js/quiz.js"></script>
   <script defer src="js/garden.js"></script>
   <script defer src="js/jar.js"></script>
-  <script defer src="js/spicy.js"></script>
   <script defer src="js/letter.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -40,7 +39,6 @@
   <!-- Page background: gradient + grain, and the small icons drifting and twinkling (js: background.js) -->
   <div class="app-bg" aria-hidden="true">
     <div class="bg-motifs light"><span class="bg-motif a"></span><span class="bg-motif b"></span></div>
-    <div class="bg-motifs wine"><span class="bg-motif a"></span><span class="bg-motif b"></span></div>
     <div class="bg-motifs twinkles" id="bgTwinkles"></div>
   </div>
 
@@ -225,15 +223,15 @@
       </div>
     </section>
 
-    <!-- 9. REASON JAR · ✏️ reasons: content.js → jar -->
+    <!-- 9. THINGS-I-LOVE JAR · ✏️ notes: content.js → jar.things -->
     <section class="screen room" data-screen="jar" aria-labelledby="jarTitle">
       <div class="stack center">
-        <h1 class="title" id="jarTitle" tabindex="-1">Reason jar</h1>
-        <p class="muted">Reasons I love you. Tap the jar to pull one out.</p>
+        <h1 class="title" id="jarTitle" tabindex="-1">Things-I-Love Jar</h1>
+        <p class="muted">Things I love about you. Tap the jar to pull one out.</p>
         <p class="counter" id="jarCount" aria-live="polite">0 of 52 grabbed</p>
-        <button type="button" class="jar-btn" id="jarBtn" data-sfx="none" aria-label="Pull a reason out of the jar"></button>
+        <button type="button" class="jar-btn" id="jarBtn" data-sfx="none" aria-label="Pull a note out of the jar"></button>
       </div>
-      <!-- The reason card that unfolds in the middle of the screen -->
+      <!-- The note that unfolds in the middle of the screen -->
       <div class="slip-overlay" id="slipOverlay" hidden>
         <div class="slip-backdrop" id="slipBackdrop"></div>
         <div class="slip-card" id="slipCard" role="dialog" aria-modal="true" aria-labelledby="slipNum" aria-describedby="slipText" tabindex="-1">
@@ -247,42 +245,7 @@
       </div>
     </section>
 
-    <!-- 10. SPICY CORNER · ✏️ text: content.js → spicy -->
-    <section class="screen room" data-screen="spicy" aria-labelledby="spicyTitle">
-      <div class="stack">
-        <h1 class="title" id="spicyTitle" tabindex="-1">Spicy corner</h1>
-        <div class="spicy-gate" id="spicyGate">
-          <p class="age-pill">18+</p>
-          <p class="muted" id="spicyWarning"></p>
-          <button type="button" class="hold-btn" id="holdBtn" data-sfx="none">
-            <svg class="hold-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="hold-fill" cx="60" cy="60" r="54"/></svg>
-            <span class="hold-label"><span class="hold-emoji" aria-hidden="true">🥵</span>Press and hold<br>to reveal</span>
-          </button>
-        </div>
-        <!-- Shows after the press-and-hold: scratch-to-reveal photos, one at a
-             time ("Next"), then all of them together in a grid at the end.
-             ✏️ Photos and texts: content.js → spicy.photos / scratchHint / scratchNext / scratchAll -->
-        <div class="spicy-content" id="spicyContent" hidden>
-          <p class="muted spicy-hint" id="spicyHintRow"><span aria-hidden="true">🥵</span> <span id="spicyHint"></span></p>
-          <p class="scratch-count" id="scratchCount" aria-live="polite"></p>
-          <div class="scratch-grid one" id="scratchGrid"></div>
-          <div class="scratch-nav"><button type="button" class="btn btn-primary" id="scratchNext" hidden></button></div>
-        </div>
-      </div>
-      <!-- The "only when you're alone" pop-up (✏️ text: content.js → spicy.alone) -->
-      <div class="alone-overlay" id="aloneOverlay" hidden>
-        <div class="alone-backdrop"></div>
-        <div class="alone-card" role="dialog" aria-modal="true" aria-labelledby="aloneTitle" aria-describedby="aloneText" tabindex="-1">
-          <span class="alone-emoji" aria-hidden="true">🤫</span>
-          <h2 class="alone-title" id="aloneTitle"></h2>
-          <p class="alone-text" id="aloneText"></p>
-          <button type="button" class="btn btn-primary btn-wide" id="aloneOk"></button>
-          <button type="button" class="link-btn" id="aloneLater"></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 11. THE LETTER · ✏️ text: content.js → letter -->
+    <!-- 10. THE LETTER · ✏️ text: content.js → letter -->
     <section class="screen" data-screen="letter" aria-labelledby="letterTitle">
       <div class="stack center">
         <h1 class="title sr-only" id="letterTitle" tabindex="-1">The letter</h1>

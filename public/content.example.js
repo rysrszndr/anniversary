@@ -12,7 +12,6 @@
      public/audio/song1.mp3 … song5.mp3    (the songs)
      public/covers/song1.jpg … song5.jpg   (album covers, square)
      public/photos/photo1.jpg … photo10.jpg (photos, portrait fits best)
-     public/audio/spicy1.mp3 … + public/covers/spicy1.jpg … (spicy corner)
    Want a different name (e.g. beach.jpg)? Change the path below to match.
    ⚠️ Make the GitHub repo PRIVATE before you put real photos, songs or
    this file in it.
@@ -60,7 +59,7 @@ window.CONTENT = {
 
   /* ---- SCREEN 4: Hub -------------------------------------------------- */
   hub: {
-    subtitle: "Six little rooms, one letter. Open them all to unlock it.",
+    subtitle: "Five little rooms, one letter. Open them all to unlock it.",
   },
 
   /* ---- Room pop-ups ------------------------------------------------------
@@ -76,8 +75,7 @@ window.CONTENT = {
     photos: { emoji: "📸", title: "Our photos",   text: "Some of my favourite moments of us. They come one by one (tap a photo to read the back), and at the end you'll see them all together." },
     quiz:   { emoji: "💭", title: "The quiz",     text: "How well do you know us, {nickname}? A few questions about our story. No pressure… mostly. 😌" },
     garden: { emoji: "🌷", title: "Our garden",   text: "A little garden that grows with us. Make the buds bloom, plant new ones, and call a breeze." },
-    jar:    { emoji: "🫙", title: "Reason jar",   text: "A jar full of reasons I love you. Pull one out, then another, as many as you like." },
-    spicy:  { emoji: "🥵", title: "Spicy corner", text: "Just for us, 18+ only. Make sure nobody's looking over your shoulder…" },
+    jar:    { emoji: "🫙", title: "Things-I-Love Jar", text: "A jar full of things I love about you. Pull one out, then another, as many as you like." },
     letter: { emoji: "💌", title: "The letter",   text: "You opened every room. This last one is a letter from me. Take your time." },
   },
 
@@ -164,60 +162,25 @@ window.CONTENT = {
     doneMessage: "[All bloomed message, e.g. You make everything grow.]",
   },
 
-  /* ---- SCREEN 9: Reason jar (52 is a nice number, any amount works) -- */
+  /* ---- SCREEN 9: Things-I-Love Jar (52 is a nice number, any amount works)
+     One thing you love about her per line, in "quotes", with a comma after. */
   jar: {
-    reasons: [
-      "[Reason 1]", "[Reason 2]", "[Reason 3]", "[Reason 4]", "[Reason 5]",
-      "[Reason 6]", "[Reason 7]", "[Reason 8]", "[Reason 9]", "[Reason 10]",
-      "[Reason 11]", "[Reason 12]", "[Reason 13]", "[Reason 14]", "[Reason 15]",
-      "[Reason 16]", "[Reason 17]", "[Reason 18]", "[Reason 19]", "[Reason 20]",
-      "[Reason 21]", "[Reason 22]", "[Reason 23]", "[Reason 24]", "[Reason 25]",
-      "[Reason 26]", "[Reason 27]", "[Reason 28]", "[Reason 29]", "[Reason 30]",
-      "[Reason 31]", "[Reason 32]", "[Reason 33]", "[Reason 34]", "[Reason 35]",
-      "[Reason 36]", "[Reason 37]", "[Reason 38]", "[Reason 39]", "[Reason 40]",
-      "[Reason 41]", "[Reason 42]", "[Reason 43]", "[Reason 44]", "[Reason 45]",
-      "[Reason 46]", "[Reason 47]", "[Reason 48]", "[Reason 49]", "[Reason 50]",
-      "[Reason 51]", "[Reason 52]",
+    things: [
+      "[Thing I love 1]", "[Thing I love 2]", "[Thing I love 3]", "[Thing I love 4]", "[Thing I love 5]",
+      "[Thing I love 6]", "[Thing I love 7]", "[Thing I love 8]", "[Thing I love 9]", "[Thing I love 10]",
+      "[Thing I love 11]", "[Thing I love 12]", "[Thing I love 13]", "[Thing I love 14]", "[Thing I love 15]",
+      "[Thing I love 16]", "[Thing I love 17]", "[Thing I love 18]", "[Thing I love 19]", "[Thing I love 20]",
+      "[Thing I love 21]", "[Thing I love 22]", "[Thing I love 23]", "[Thing I love 24]", "[Thing I love 25]",
+      "[Thing I love 26]", "[Thing I love 27]", "[Thing I love 28]", "[Thing I love 29]", "[Thing I love 30]",
+      "[Thing I love 31]", "[Thing I love 32]", "[Thing I love 33]", "[Thing I love 34]", "[Thing I love 35]",
+      "[Thing I love 36]", "[Thing I love 37]", "[Thing I love 38]", "[Thing I love 39]", "[Thing I love 40]",
+      "[Thing I love 41]", "[Thing I love 42]", "[Thing I love 43]", "[Thing I love 44]", "[Thing I love 45]",
+      "[Thing I love 46]", "[Thing I love 47]", "[Thing I love 48]", "[Thing I love 49]", "[Thing I love 50]",
+      "[Thing I love 51]", "[Thing I love 52]",
     ],
   },
 
-  /* ---- SCREEN 10: Spicy corner (18+) ----------------------------------
-     Blank for now: she presses and holds to reveal, and sees this text.  */
-  spicy: {
-    warning: "18+ only. For your eyes only, {nickname}.",
-    /* After the press-and-hold, a pop-up asks her to be alone first: */
-    alone: {
-      title: "Wait… are you alone?",
-      text: "Only scratch these when it's just you, {nickname}. Trust me. 🥵",
-      ok: "I'm alone, let me see",
-      later: "Not now",
-    },
-    /* Then: photos she rubs with her finger to uncover (scratch-to-reveal).
-       Placeholder files are in place: replace photos/spicy-photo1.jpg and
-       photos/spicy-photo2.jpg with the real ones (same names), or add more.
-       caption = shown under the photo once it is uncovered (optional).     */
-    scratchHint: "Rub each photo to uncover it.",
-    scratchNext: "Next one →",                  // button after each photo
-    scratchAll: "See them together ♡",          // button after the last photo
-    scratchDone: "All yours. 🥵",                // line above the final grid
-    photos: [
-      { src: "photos/spicy-photo1.jpg", caption: "[Caption for spicy photo 1]" },
-      { src: "photos/spicy-photo2.jpg", caption: "[Caption for spicy photo 2]" },
-    ],
-    /* Music for the spicy corner only. Opening the corner pauses our songs
-       and plays a random one of these; going back to the hub brings our
-       song back exactly where it stopped. Same fields as songs above.
-       Placeholder files are in place: replace audio/spicy1.mp3 … and
-       covers/spicy1.jpg … with the real ones (same names), or add more.
-       Leave the list empty [] for silence in the spicy corner.          */
-    songs: [
-      { title: "[Spicy song 1]", artist: "[Artist]", src: "audio/spicy1.mp3", cover: "covers/spicy1.jpg" },
-      { title: "[Spicy song 2]", artist: "[Artist]", src: "audio/spicy2.mp3", cover: "covers/spicy2.jpg" },
-      { title: "[Spicy song 3]", artist: "[Artist]", src: "audio/spicy3.mp3", cover: "covers/spicy3.jpg" },
-    ],
-  },
-
-  /* ---- SCREEN 11: The letter ------------------------------------------
+  /* ---- SCREEN 10: The letter ------------------------------------------
      Each paragraph is typed out one after another.                      */
   letter: {
     greeting: "Dear {nickname},",
